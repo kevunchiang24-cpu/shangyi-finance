@@ -489,6 +489,17 @@
   .so-three b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;}
   .so-three .d b{color:#16A34A;} .so-three .g b{color:#D97706;} .so-three .w b{color:#7C3AED;} .so-three .z b{color:#CBD0DB;}
   .so-profit{font-size:11.5px;color:var(--muted);margin-top:10px;width:100%;display:flex;justify-content:space-between;border-top:1px dashed #EDEFF4;padding-top:8px;} .so-profit b{color:var(--ink);}
+  /* 本月實領（2026-12-02，只有核心看得到）＝底薪＋本月獎金（跟業務自己「本月預估總收入」同一個算法） */
+  .so-pay{font-size:11.5px;color:var(--muted);margin-top:6px;width:100%;display:flex;justify-content:space-between;align-items:baseline;} .so-pay b{color:#0F766E;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .so-pay-sub{width:100%;text-align:right;font-size:11px;color:#9AA1B2;margin-top:1px;font-variant-numeric:tabular-nums;}
+  .so-paybtn{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #BFE3DC;background:#F0FAF7;color:#0F766E;border-radius:12px;padding:11px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s;}
+  .so-paybtn:hover{background:#E1F4EF;border-color:#8FD0C3;} .so-paybtn span{font-size:16px;line-height:1;}
+  .py-top{display:flex;align-items:center;gap:8px;margin:2px 0 14px;flex-wrap:wrap;} .py-top select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:15px;font-weight:700;background:#fff;color:var(--ink);}
+  .py-tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;} .py-tbl th{font-size:12px;color:var(--muted);font-weight:700;text-align:right;padding:6px 8px;border-bottom:1px solid var(--border);} .py-tbl th:first-child,.py-tbl td:first-child{text-align:left;}
+  .py-tbl td{padding:9px 8px;border-bottom:1px solid #EEF0F5;text-align:right;white-space:nowrap;} .py-tbl td:first-child{white-space:normal;} .py-tbl td.t{font-weight:800;color:#0F766E;}
+  .py-tbl tfoot td{border-bottom:0;border-top:2px solid var(--ink);font-weight:800;} .py-tbl small{display:block;font-size:11px;color:#9AA1B2;font-weight:500;}
+  .py-note{font-size:12px;color:var(--muted);line-height:1.7;margin:12px 0 0;}
+  @media (max-width:640px){ .py-top{flex-wrap:nowrap;} .py-top select{flex:1;min-width:0;} .py-top .btn{padding:7px 13px;font-size:16px;} .py-w{display:none;} .py-tbl{font-size:12.5px;} .py-tbl td,.py-tbl th{padding:8px 4px;} }
   .so-foot{border-top:1px solid #EDEFF4;margin-top:auto;}
   .so-ch{width:100%;border:0;background:transparent;font-family:inherit;cursor:pointer;color:#4F7CF7;border-radius:0 0 14px 14px;padding:11px 8px;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;}
   .so-ch:hover{background:#EAF0FF;}
@@ -549,7 +560,8 @@
     .so-grid{grid-template-columns:1fr;gap:12px;}
     .so-body{display:grid;grid-template-columns:80px 1fr auto;grid-template-areas:"av nm bo" "av pr bo" "av th th";gap:2px 10px;justify-items:start;text-align:left;padding:14px 12px;min-height:108px;align-content:center;}
     .so-avw{grid-area:av;margin:0;align-self:center;} .so-avw > img:not(.so-fr),.so-avw > div{width:50px !important;height:50px !important;font-size:19px !important;} .so-avw.has-fr{margin:0;} .so-avw{justify-self:center;} .so-dot{right:12px;top:13px;width:9px;height:9px;}
-    .so-nm{grid-area:nm;font-size:15px;margin:0;} .so-role,.so-need,.so-profit,.so-rank{display:none;}
+    .so-nm{grid-area:nm;font-size:15px;margin:0;} .so-role,.so-need,.so-profit,.so-rank,.so-pay-sub{display:none;}
+    .so-pay{grid-column:2 / -1;width:auto;margin:5px 0 0;justify-content:flex-start;gap:6px;padding-right:84px;font-size:11px;} .so-pay b{font-size:12.5px;}
     .so-bonus{grid-area:bo;margin:0;font-size:16px;text-align:right;align-self:start;padding-top:14px;} .so-bonus small{display:none;}
     .so-prog{grid-area:pr;margin:2px 0 0;} .so-segs span{width:16px;}
     .so-three{grid-area:th;margin:6px 0 0;display:flex;gap:9px;width:auto;padding-right:84px;} .so-three span{background:none;padding:0;flex-direction:row;gap:2px;font-size:11px;align-items:baseline;white-space:nowrap;} .so-three b{font-size:13px;}
@@ -1921,7 +1933,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
-const APP_BUILD = '2026-12-02-01';
+const APP_BUILD = '2026-12-02-02';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB527mQtDRdH4BYW4WIB0lDOOqHUpff2Ws",
@@ -6824,10 +6836,66 @@ function soPresence(uid){
   return { online, seen };
 }
 const SO_CHAT_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+/* 每月實領（2026-12-02，只有核心）：底薪＋當月獎金，可以切換過往月份
+   底薪：有「發放本月底薪」按鈕留下的紀錄（收支明細・薪資支出・備註「YYYY-MM 底薪發放」）就用實際發的金額；
+         本月還沒發＝用帳號管理目前設定的底薪（標示「預計」）；過去月份沒有發放紀錄＝0
+   獎金：跟業務「本月獎金累計」同一個算法（獎金分類帳裡那個月的業務獎金＋小江獎金＋巫師帽），照案件日期分月份 */
+function payMonthData(mk){
+  const rows = {}, xjName = (APP.data.caseSettings||{}).xiaojiangName || '小江';
+  const staff = APP.users.filter(u=>u.staffName && !u.isXiaojiang);
+  const row = name => rows[name] || (rows[name] = { name, base:0, paid:false, est:false, bonus:0 });
+  (APP.data.transactions||[]).forEach(t=>{
+    if(t.type!=='expense' || t.mainCategory!=='薪資支出') return;
+    const m = /^(\d{4}-\d{2}) 底薪發放/.exec(t.note||''); if(!m || m[1]!==mk) return;
+    const u = staff.find(x=>x.staffName===t.vendor || x.email===t.vendor); if(!u) return;
+    const r = row(u.staffName); r.base += Number(t.amount)||0; r.paid = true;
+  });
+  getCleanBonusLedger().forEach(e=>{
+    if(!e.staffName || e.staffName===xjName || monthKey(e.date)!==mk || !staff.some(u=>u.staffName===e.staffName)) return;
+    row(e.staffName).bonus += (Number(e.businessBonus)||0) + (Number(e.xiaojiangBonus)||0) + (Number(e.specialFee)||0);
+  });
+  if(mk===nowMonthKey) staff.filter(u=>u.role!=='resigned').forEach(u=>{
+    const r = row(u.staffName); if(!r.paid){ r.base = Number((APP.staffProfiles[u.id]||{}).baseSalary)||0; r.est = r.base>0; }
+  });
+  return Object.values(rows).map(r=>{ const u = staff.find(x=>x.staffName===r.name);
+    return { ...r, pay:r.base + r.bonus, disp: u ? displayNameFor(u.id, r.name) : r.name, gone: !!(u && u.role==='resigned') };
+  }).filter(r=>r.pay>0 || r.est || mk===nowMonthKey).sort((a,b)=>b.pay - a.pay || plZh.compare(a.name, b.name));
+}
+function payMonthList(){
+  const set = new Set([nowMonthKey]);
+  (APP.data.transactions||[]).forEach(t=>{ const m = /^(\d{4}-\d{2}) 底薪發放/.exec(t.note||''); if(t.mainCategory==='薪資支出' && m) set.add(m[1]); });
+  getCleanBonusLedger().forEach(e=>{ const m = monthKey(e.date); if(m && m<=nowMonthKey) set.add(m); });
+  return [...set].sort().reverse();
+}
+function openPayHistory(mk){
+  if(!isCore()) return;
+  const months = payMonthList(); mk = months.includes(mk) ? mk : nowMonthKey;
+  const i = months.indexOf(mk), rows = payMonthData(mk);
+  const ml = k => `${k.slice(0,4)} 年 ${Number(k.slice(5))} 月${k===nowMonthKey ? '（本月）' : ''}`;
+  const t = k => rows.reduce((a,r)=>a + r[k], 0);
+  const body = rows.length ? `<div style="overflow-x:auto;"><table class="py-tbl"><thead><tr><th>姓名</th><th>底薪</th><th>獎金</th><th>實領</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${escHtml(r.disp)}${r.gone ? '<small>已離職</small>' : ''}</td><td>${money(r.base)}${r.est ? '<small>預計（還沒發）</small>' : (!r.paid && mk!==nowMonthKey ? '<small>沒有發放紀錄</small>' : '')}</td><td>${money(r.bonus)}</td><td class="t">${money(r.pay)}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td>合計<small>${rows.length} 人</small></td><td>${money(t('base'))}</td><td>${money(t('bonus'))}</td><td class="t">${money(t('pay'))}</td></tr></tfoot></table></div>`
+    : `<div class="empty">這個月沒有底薪或獎金紀錄</div>`;
+  rsOpenBox(`
+    <div class="modal-head"><h3>每月實領</h3><button type="button" class="icon-btn" data-action="close-modal">✕</button></div>
+    <div class="py-top">
+      <button type="button" class="btn ghost sm" data-action="pay-month" data-m="${months[i+1]||''}" ${months[i+1] ? '' : 'disabled'} aria-label="上個月">‹<span class="py-w"> 上個月</span></button>
+      <select id="pay-month-sel" aria-label="選月份">${months.map(k=>`<option value="${k}" ${k===mk ? 'selected' : ''}>${ml(k)}</option>`).join('')}</select>
+      <button type="button" class="btn ghost sm" data-action="pay-month" data-m="${months[i-1]||''}" ${i>0 ? '' : 'disabled'} aria-label="下個月"><span class="py-w">下個月 </span>›</button>
+    </div>
+    ${body}
+    <p class="py-note">實領＝底薪＋獎金。底薪用「發放本月底薪」留下的實際金額，本月還沒發的先用帳號管理設定的底薪；獎金跟業務自己看到的「本月獎金累計」一樣，照案件日期算月份。沒有扣勞健保、請假。</p>
+    <div class="modal-actions"><button type="button" class="btn primary" data-action="close-modal">關閉</button></div>`);
+}
+document.addEventListener('change', e=>{ if(e.target && e.target.id==='pay-month-sel') openPayHistory(e.target.value); });
 function staffOverviewHTML(){
   const viewerIsCore = isCore();
   const today = todayStr();
   const bonusMap = soMonthBonusMap();
+  // 本月實領（只有核心）：跟「每月實領」視窗同一份計算（payMonthData）
+  const payNow = {};
+  if(viewerIsCore) payMonthData(nowMonthKey).forEach(r=>{ payNow[r.name] = r; });
   const seen = new Set();
   const people = APP.users.filter(u=>u.staffName && u.role!=='resigned' && !u.isXiaojiang && !seen.has(u.staffName) && seen.add(u.staffName)).map(u=>{
     const name = u.staffName;
@@ -6836,7 +6904,8 @@ function staffOverviewHTML(){
     const guar = all.filter(c=>c.status==='對保').length;
     const wait = all.filter(c=>c.status==='等撥款').length;
     const profit = viewerIsCore ? sum([...APP.data.casesAd, ...APP.data.casesChannel].filter(c=>c.staff===name && monthKey(c.date)===nowMonthKey).map(c=>({amount:c.companyProfit}))) : 0;
-    return { u, name, disp:displayNameFor(u.id, name), bonus:Number(bonusMap[name])||0, done, guar, wait, profit,
+    const pr = payNow[name] || {}, base = pr.base||0, payB = pr.bonus||0;
+    return { u, name, disp:displayNameFor(u.id, name), bonus:Number(bonusMap[name])||0, done, guar, wait, profit, base, payB, pay:base + payB,
       leave:APP.data.attendance.some(a=>a.staffName===name && a.date===today),
       unread:(APP.data.directMessages||[]).filter(m=>m.senderUid===u.id && m.recipientUid===APP.user.uid && !m.read).length,
       role:u.role==='staffAdmin' ? '行政' : '業務', ...soPresence(u.id) };
@@ -6855,7 +6924,9 @@ function staffOverviewHTML(){
         ${t.any ? `<div class="so-prog"><span class="so-segs">${[0,1,2,3,4].map(k=>`<span class="${k<on ? 'on' : ''}" style="animation-delay:${0.25 + i*0.05 + k*0.12}s"></span>`).join('')}</span><em>${n(t.pct)}%</em></div>
         <div class="so-need">${t.nx ? `離下一級還差 <b>${n(t.need, true)}</b>` : '已達最高等級'}</div>` : ''}
         <div class="so-three"><span class="d${z(p.done)}">本月撥款<b>${n(p.done)}</b></span><span class="g${z(p.guar)}">對保中<b>${n(p.guar)}</b></span><span class="w${z(p.wait)}">等撥款<b>${n(p.wait)}</b></span></div>
-        ${viewerIsCore ? `<div class="so-profit"><span>本月利潤</span><b>${n(p.profit, true)}</b></div>` : ''}
+        ${viewerIsCore ? `<div class="so-profit"><span>本月利潤</span><b>${n(p.profit, true)}</b></div>
+        <div class="so-pay" title="底薪 ${money(p.base)}＋本月獎金 ${money(p.payB)}"><span>本月實領</span><b>${n(p.pay, true)}</b></div>
+        <div class="so-pay-sub">底薪 ${money(p.base)}＋獎金 ${money(p.payB)}</div>` : ''}
       </div>
       <div class="so-foot"><button type="button" class="so-ch" data-action="open-chat-thread" data-peer="${escAttr(p.u.id)}" title="跟${escAttr(p.disp)}聊天">${SO_CHAT_SVG} 聊天${p.unread ? `<i>${p.unread>9 ? '9+' : p.unread}</i>` : ''}</button></div>
     </div>`;
@@ -6865,7 +6936,8 @@ function staffOverviewHTML(){
     <div class="so-tile" style="--c:#16A34A"><span>本月撥款</span><b>${n(tot('done'))}</b></div>
     <div class="so-tile" style="--c:#D97706"><span>對保中</span><b>${n(tot('guar'))}</b></div>
     <div class="so-tile" style="--c:#7C3AED"><span>等撥款</span><b>${n(tot('wait'))}</b></div>
-    ${viewerIsCore ? `<div class="so-tile wide" style="--c:#4F7CF7"><span>本月利潤</span><b>${n(tot('profit'), true)}</b></div>` : ''}`;
+    ${viewerIsCore ? `<div class="so-tile wide" style="--c:#4F7CF7"><span>本月利潤</span><b>${n(tot('profit'), true)}</b></div>
+    <div class="so-tile wide" style="--c:#0F766E"><span>本月實領合計（底薪＋獎金）</span><b>${n(tot('pay'), true)}</b></div>` : ''}`;
   const xj = APP.users.find(u=>u.isXiaojiang), meXj = !!(xj && xj.id===APP.user.uid);
   const xjCard = !xj ? '' : (()=>{ const nm = displayNameFor(xj.id, (APP.data.caseSettings||{}).xiaojiangName || '小江'), pr = soPresence(xj.id);
     const unread = meXj ? 0 : (APP.data.directMessages||[]).filter(m=>m.senderUid===xj.id && m.recipientUid===APP.user.uid && !m.read).length;
@@ -6892,7 +6964,7 @@ function staffOverviewHTML(){
         <div class="so-sub"><span class="t">全部 ${people.length} 位</span><span class="s">排序：<b>本月實收業績</b></span></div>
         <div class="so-grid">${people.map(card).join('') || `<div class="table-wrap so-empty"><div class="empty">目前還沒有任何業務／行政設定對應姓名，請先到「帳號管理」設定</div></div>`}</div>
       </div>
-      <div class="so-sidecol"><aside class="so-side"><div class="cap">全公司</div><h3>本月總計</h3><div class="so-tiles">${tiles}</div></aside>${xjCard}</div>
+      <div class="so-sidecol"><aside class="so-side"><div class="cap">全公司</div><h3>本月總計</h3><div class="so-tiles">${tiles}</div>${viewerIsCore ? `<button type="button" class="so-paybtn" data-action="open-pay-history">每月實領明細・看過往月份<span>›</span></button>` : ''}</aside>${xjCard}</div>
     </div>`;
 }
 // 畫好之後：第一次進入頁面才跳數字；離開頁面再回來會再跳一次
@@ -12885,6 +12957,8 @@ document.addEventListener('click', (e)=>{
     }
     if(action==='close-modal'){ closeModal(); return; }
     if(action==='rs-close'){ rsClose(); return; }
+    if(action==='open-pay-history'){ openPayHistory(nowMonthKey); return; }
+    if(action==='pay-month'){ if(el.dataset.m) openPayHistory(el.dataset.m); return; }
     if(action==='rs-handover'){ openHandover(el.dataset.uid); return; }
     if(action==='rs-confirm'){ rsConfirm(el.dataset.uid, el); return; }
     if(action==='rs-apply'){ rsApply(el.dataset.uid, el); return; }
