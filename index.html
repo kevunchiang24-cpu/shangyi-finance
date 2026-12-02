@@ -1178,6 +1178,48 @@
   .ai-chat-form button{background:var(--navy);color:#fff;border:none;border-radius:20px;padding:9px 16px;font-size:13px;cursor:pointer;}
 
   #modal-overlay{position:fixed;inset:0;background:rgba(20,22,28,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;}
+  #modal-box.rs-box{max-width:640px;}
+  .rs-eff{background:var(--cream);border-radius:12px;padding:14px 16px;margin:2px 0 4px;}
+  .rs-eh{font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:6px;letter-spacing:.02em;}
+  .rs-eff ul{margin:0;padding-left:18px;font-size:13px;line-height:1.85;color:var(--ink);}
+  .rs-hint{font-size:12.5px;color:var(--muted);line-height:1.7;margin:0 0 8px;}
+  .rs-box select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff;color:var(--ink);}
+  .rs-bulk{padding:12px 14px;border-radius:12px;background:#F2F6FF;margin-bottom:18px;font-size:13.5px;font-weight:600;}
+  .rs-brow{display:flex;align-items:center;gap:12px;}
+  .rs-bulk .rs-hint{font-weight:400;}
+  .rs-brow>span{flex:none;width:4.5em;}
+  .rs-brow select{flex:1;min-width:0;border-color:#C9D6FB;}
+  .rs-even{margin-top:10px;align-items:flex-start;}
+  .rs-even>span{padding-top:6px;}
+  .rs-chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;}
+  .rs-chip{border:1px solid #C9D6FB;background:#fff;color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;}
+  .rs-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .pl-ho{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#F2F6FF;border-radius:12px;padding:12px 16px;margin:0 0 12px;}
+  .pl-ho.on{background:#EAF0FF;box-shadow:inset 0 0 0 1px #C9D6FB;}
+  .pl-ho b{display:block;font-size:14px;}
+  .pl-ho span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .pl-ho .pl-btn{flex:none;}
+  .pl-hotag{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:6px;background:#FDECEC;color:#C62C2C;font-size:11.5px;font-weight:700;line-height:1.5;white-space:nowrap;}
+  .pl-card .pl-hotag{margin:0 0 0 6px;vertical-align:middle;}
+  .rs-sec{margin-bottom:18px;}
+  .rs-sh{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:700;margin-bottom:6px;}
+  .rs-sh em{font-style:normal;font-size:12px;color:var(--muted);font-weight:500;}
+  .rs-rows{border:1px solid var(--border);border-radius:12px;max-height:264px;overflow-y:auto;}
+  .rs-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--border);}
+  .rs-row:first-child{border-top:0;}
+  .rs-txt{flex:1;min-width:0;}
+  .rs-txt b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .rs-txt small{display:block;font-size:12px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .rs-to{width:132px;flex:none;}
+  .rs-keep .rs-rows{background:var(--cream);border-color:transparent;}
+  .rs-box .modal-actions{position:sticky;bottom:-24px;background:#fff;margin:6px -24px -24px;padding:12px 24px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border);z-index:2;}
+  .rs-count{margin-right:auto;font-size:12.5px;color:var(--muted);align-self:center;}
+  .rs-done{text-align:center;padding:26px 0 18px;font-size:15px;}
+  .rs-urow{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);}
+  .rs-ok{color:var(--green);}
+  .fu-chip.gone{background:#EEF0F4;color:#5B6478;}
+  tr.rs-gone td:first-child{color:var(--muted);}
+  @media(max-width:560px){ .rs-to{width:112px;} .rs-row{padding:9px 10px;} }
   #modal-box{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;}
   .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
   .modal-head h3{margin:0;font-size:16.5px;}
@@ -1879,7 +1921,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
-const APP_BUILD = '2026-11-18-01';
+const APP_BUILD = '2026-12-02-01';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB527mQtDRdH4BYW4WIB0lDOOqHUpff2Ws",
@@ -2571,6 +2613,10 @@ function renderRoot(){
   }
   if(APP.role==='pending'){
     root.innerHTML = pendingHTML();
+    return;
+  }
+  if(APP.role==='resigned'){
+    root.innerHTML = resignedHTML();
     return;
   }
   root.innerHTML = shellHTML();
@@ -3570,11 +3616,11 @@ function vendorsHTML(){
 
 /* ================= USERS (admin) ================= */
 function usersHTML(){
-  const roleNames = {admin:'管理員',editor:'一般編輯',viewer:'唯讀',pending:'待設定',staffAdmin:'行政',staffSales:'業務'};
+  const roleNames = {admin:'管理員',editor:'一般編輯',viewer:'唯讀',pending:'待設定',staffAdmin:'行政',staffSales:'業務',resigned:'已離職'};
   const salaryStaff = APP.users.filter(u=>(u.role==='staffAdmin'||u.role==='staffSales'||(u.role==='admin'&&u.isXiaojiang)) && (APP.staffProfiles[u.id]||{}).baseSalary>0);
   const unpaidThisMonth = salaryStaff.filter(u=>!((APP.staffProfiles[u.id]||{}).salaryPaidMonths||[]).includes(nowMonthKey));
   const unpaidTotal = sum(unpaidThisMonth.map(u=>({amount:(APP.staffProfiles[u.id]||{}).baseSalary||0})));
-  const rows = APP.users.map(u=>{
+  const rows = [...APP.users].sort((a,b)=>(a.role==='resigned')-(b.role==='resigned')).map(u=>{
     const isMe = u.id===APP.user.uid;
     const roleSelect = isMe
       ? `<span class="role-chip ${u.role}">${roleNames[u.role]||u.role}（你自己，無法修改）</span>`
@@ -3585,7 +3631,10 @@ function usersHTML(){
           <option value="admin" ${u.role==='admin'?'selected':''}>管理員</option>
           <option value="staffAdmin" ${u.role==='staffAdmin'?'selected':''}>行政</option>
           <option value="staffSales" ${u.role==='staffSales'?'selected':''}>業務</option>
+          <option value="resigned" ${u.role==='resigned'?'selected':''}>已離職</option>
         </select>`;
+    const rsLeft = u.role==='resigned' ? rsItems(u).total : 0;
+    const resignedExtra = u.role==='resigned' ? `<div class="rs-urow"><span>${u.staffName ? escHtml(u.staffName)+'・' : ''}離職日 ${escHtml(u.resignedAt||'—')}</span>${rsLeft ? `<button type="button" class="btn ghost sm" data-action="rs-handover" data-uid="${u.id}">交接客人（還有 ${rsLeft} 筆）</button>` : '<span class="rs-ok">客人已交接完</span>'}</div>` : '';
     const showStaffFields = (u.role==='staffAdmin' || u.role==='staffSales') && !isMe;
     const showXiaojiangToggle = (u.role==='admin' || u.role==='editor');
     const profile = APP.staffProfiles[u.id] || {};
@@ -3607,7 +3656,7 @@ function usersHTML(){
         標記為廣告投手（${escHtml(APP.data.caseSettings.xiaojiangName||'小江')}），總覽會多顯示個人拆成獎金
       </label>
     ` : '';
-    return `<tr><td>${escHtml(u.email)}</td><td>${roleSelect}${staffFieldsHtml}</td><td>${u.createdAt?new Date(u.createdAt).toLocaleString('zh-TW'):'—'}</td></tr>`;
+    return `<tr${u.role==='resigned'?' class="rs-gone"':''}><td>${escHtml(u.email)}</td><td>${roleSelect}${resignedExtra}${staffFieldsHtml}</td><td>${u.createdAt?new Date(u.createdAt).toLocaleString('zh-TW'):'—'}</td></tr>`;
   }).join('');
   return `
     <div class="page-header"><div><h1 class="page-title">帳號管理</h1><p class="page-sub">管理員／一般編輯可看到全部功能；行政／業務只會看到進度追蹤與業務工具</p></div></div>
@@ -3645,6 +3694,154 @@ function usersHTML(){
       `<table><thead><tr><th>Email</th><th>權限</th><th>建立時間</th></tr></thead><tbody>${rows}</tbody></table>`}
     </div>`;
 }
+
+/* ================= 離職與交接（2026-12-01） =================
+   帳號管理把權限改成「已離職」：先確認離職日期，存 role:'resigned'、resignedAt、prevRole，並把他從派單輪流名單拿掉；
+   接著開交接視窗：我的客人紀錄、客戶關懷、派單名單、今天以後的行事曆，一筆一筆選要轉給誰（上方可一次全部選同一人）。
+   獲利報表、獎金分類帳、進度追蹤的案件都不動，業績照舊算在他名下。離職的人從業務總覽／牌位／派單／底薪／聊天轉傳名單消失。 */
+const RS_ACTIVE_ROLES = ['admin','editor','staffAdmin','staffSales'];
+function rsReceivers(exceptUid, salesOnly){ return APP.users.filter(u=>u.id!==exceptUid && u.staffName && (salesOnly ? u.role==='staffSales' : RS_ACTIVE_ROLES.includes(u.role))); }
+function rsItems(u){
+  const name = u.staffName || '', today = todayStr();
+  const pl = (APP.data.personalProgress||[]).filter(r=>r.staffUid===u.id || (!r.staffUid && name && r.staffName===name))
+    .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const fu = name ? (APP.data.customerFollowups||[]).filter(f=>fuBucket(f)!=='done' && ((f.staff===name && (!f.assignee || f.assignee===name)) || f.assignee===name)) : [];
+  const leads = name ? (APP.data.webLeads||[]).filter(l=>l.assignedStaff===name && !['已轉案件','無效名單'].includes(l.status)) : [];
+  const cal = (APP.data.calendar||[]).filter(c=>c.staffUid===u.id && String(c.date||'')>=today).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const prog = name ? [...(APP.data.progressAd||[]), ...(APP.data.progressChannel||[])].filter(c=>c.staff===name && !STATUS_DONE.includes(c.status) && !STATUS_CLOSED.includes(c.status)) : [];
+  return { pl, fu, leads, cal, prog, total: pl.length + fu.length + leads.length + cal.length };
+}
+function rsOpenBox(html){ document.getElementById('modal-overlay').style.display = 'flex'; const b = document.getElementById('modal-box'); b.innerHTML = html; b.classList.add('rs-box'); }
+function rsCloseX(){ return `<button type="button" class="icon-btn" data-action="rs-close">✕</button>`; }
+function openResignConfirm(uidT){
+  const u = APP.users.find(x=>x.id===uidT); if(!u) return;
+  const it = rsItems(u), nm = displayNameFor(u.id, u.staffName || u.email);
+  const li = (t)=>`<li>${t}</li>`;
+  rsOpenBox(`
+    <div class="modal-head"><h3>設定離職：${escHtml(nm)}</h3>${rsCloseX()}</div>
+    <label class="field"><span>離職日期</span><input type="date" id="rs-date" value="${todayStr()}"/></label>
+    <div class="rs-eff">
+      <div class="rs-eh">按下確認後</div>
+      <ul>
+        ${li('他的帳號立刻不能使用這個系統（Firebase 的登入帳號請另外停用）')}
+        ${li('從業務總覽、牌位排名、派單輪流名單、底薪發放名單拿掉')}
+        ${li('獲利報表、獎金紀錄<b>完全不動</b>，歷史業績照舊算在他名下')}
+        ${it.prog.length ? li(`進度追蹤還沒撥款的 <b>${it.prog.length} 件</b>仍算他的業績，行政照常追蹤`) : ''}
+      </ul>
+      <div class="rs-eh" style="margin-top:14px;">下一步：交接客人</div>
+      <p class="rs-hint" style="margin:0;">${it.total ? `他手上有 <b>${it.total} 筆</b>客人資料，下一步可以一筆一筆分給其他同事。` : '他手上目前沒有需要交接的客人資料。'}</p>
+    </div>
+    <div class="modal-actions"><button type="button" class="btn ghost" data-action="rs-close">取消</button><button type="button" class="btn primary" data-action="rs-confirm" data-uid="${escAttr(uidT)}">確認離職${it.total ? '，下一步交接客人' : ''}</button></div>`);
+}
+async function rsConfirm(uidT, btn){
+  const u = APP.users.find(x=>x.id===uidT); if(!u) return;
+  const date = (document.getElementById('rs-date')||{}).value || todayStr();
+  btn.disabled = true; btn.textContent = '處理中…';
+  try{
+    await updateDoc(doc(db,'users',uidT), { role:'resigned', prevRole:u.role, resignedAt:date, resignedBy:APP.userEmail||'' });
+    const rot = APP.data.webLeadRotation, nm = u.staffName;
+    if(rot && nm && ((rot.order||[]).includes(nm) || (rot.paused||[]).includes(nm))){
+      const idx = (rot.order||[]).indexOf(nm);
+      let last = typeof rot.lastIndex==='number' ? rot.lastIndex : -1;
+      if(idx>=0 && idx<=last) last--;   // 讓輪到的下一位不變
+      await setDoc(doc(db,'appdata','webLeadRotation'), { order:(rot.order||[]).filter(n=>n!==nm), paused:(rot.paused||[]).filter(n=>n!==nm), lastIndex:last }, { merge:true });
+    }
+  }catch(err){ alert('設定離職失敗，請檢查網路後再試一次：' + (err && err.message || err)); btn.disabled = false; btn.textContent = '確認離職'; return; }
+  if(rsItems(u).total) openHandover(uidT); else { rsClose(); plToast('已設定離職'); }
+}
+function openHandover(uidT){
+  const u = APP.users.find(x=>x.id===uidT); if(!u) return;
+  const it = rsItems(u), nm = displayNameFor(u.id, u.staffName || u.email);
+  const all = rsReceivers(uidT, false), sales = rsReceivers(uidT, true);
+  const optList = (list)=>list.map(r=>`<option value="${escAttr(r.id)}">${escHtml(displayNameFor(r.id, r.staffName))}</option>`).join('');
+  const sel = (kind, id, salesOnly)=>`<select class="rs-to" data-kind="${kind}" data-id="${escAttr(id)}"><option value="">先不轉</option>${kind==='lead' ? '<option value="__pool">退回待派</option>' : ''}${optList(salesOnly ? sales : all)}</select>`;
+  const row = (kind, id, main, sub, salesOnly)=>`<div class="rs-row"><div class="rs-txt"><b>${escHtml(main)}</b>${sub ? `<small>${escHtml(sub)}</small>` : ''}</div>${sel(kind, id, salesOnly)}</div>`;
+  const sec = (title, hint, rows)=>rows.length ? `<div class="rs-sec"><div class="rs-sh"><span>${title}</span><em>${rows.length} 筆</em></div>${hint ? `<p class="rs-hint">${hint}</p>` : ''}<div class="rs-rows">${rows.join('')}</div></div>` : '';
+  const j = a=>a.filter(Boolean).join('・');
+  const body = it.total ? `
+    <div class="rs-bulk"><div class="rs-brow"><span>全部轉給</span><select id="rs-all"><option value="">一筆一筆選</option>${optList(all)}</select></div>
+      <div class="rs-brow rs-even"><span>平均分給</span><div class="rs-chips">${all.map(r=>`<button type="button" class="rs-chip" data-rs-even="${escAttr(r.id)}" aria-pressed="false">${escHtml(displayNameFor(r.id, r.staffName))}</button>`).join('')}</div></div>
+      <p class="rs-hint" style="margin:8px 0 0;">點幾位同事，每一區會輪流平均分給他們；分好後還可以一筆一筆改</p></div>
+    ${sec('我的客人紀錄', '', it.pl.map(r=>row('pl', r.id, r.customer || '（沒填姓名）', j([r.date, r.contactStatus, r.dealProduct]))))}
+    ${sec('客戶關懷', '', it.fu.map(f=>row('fu', f.id, f.customer || '（沒填姓名）', j([f.plan, f.assignee===u.staffName && f.staff!==u.staffName ? '通路客人' : '']))))}
+    ${sec('派單名單', '只能轉給業務；選「退回待派」會回到派單小幫手的「還沒派」', it.leads.map(l=>row('lead', l.id, l.name || '（沒填姓名）', j([l.status, l.amount, dpWhen(l.createdAt)]), true)))}
+    ${sec('行事曆（今天以後）', '', it.cal.map(c=>row('cal', c.id, c.title || '（沒填事項）', c.date)))}
+  ` : `<div class="rs-done"><b>客人都交接完了</b><p class="rs-hint" style="margin:6px 0 0;">${escHtml(nm)} 手上已經沒有需要交接的客人資料。</p></div>`;
+  const prog = it.prog.length ? `<div class="rs-sec rs-keep"><div class="rs-sh"><span>進度追蹤：仍算 ${escHtml(nm)} 的業績</span><em>${it.prog.length} 件</em></div>
+    <p class="rs-hint">還沒撥款的案件留在他名下，行政照常追蹤，撥款後業績記在他名下。這裡只是讓你看一下，不用處理。</p>
+    <div class="rs-rows">${it.prog.map(c=>`<div class="rs-row"><div class="rs-txt"><b>${escHtml(c.customer||'—')}</b><small>${escHtml(j([c.status, c.plan]))}</small></div></div>`).join('')}</div></div>` : '';
+  rsOpenBox(`
+    <div class="modal-head"><h3>交接客人：${escHtml(nm)}</h3>${rsCloseX()}</div>
+    ${u.resignedAt ? `<p class="rs-hint" style="margin:-6px 0 14px;">離職日 ${escHtml(u.resignedAt)}　·　沒選的會留在他名下，之後可以從「帳號管理」再進來交接</p>` : ''}
+    ${body}${prog}
+    <div class="modal-actions">${it.total ? `<span class="rs-count" id="rs-count">還沒選</span><button type="button" class="btn ghost" data-action="rs-close">之後再說</button><button type="button" class="btn primary" data-action="rs-apply" data-uid="${escAttr(uidT)}" disabled>轉移</button>` : `<button type="button" class="btn primary" data-action="rs-close">完成</button>`}</div>`);
+}
+function rsRefreshCount(){
+  const s = [...document.querySelectorAll('.rs-to')], n = s.filter(x=>x.value).length;
+  const c = document.getElementById('rs-count'), b = document.querySelector('[data-action="rs-apply"]');
+  if(c) c.textContent = n ? `已選 ${n} / ${s.length} 筆` : '還沒選';
+  if(b){ b.disabled = !n; b.textContent = n ? `轉移 ${n} 筆` : '轉移'; }
+}
+async function rsApply(uidT, btn){
+  const u = APP.users.find(x=>x.id===uidT); if(!u) return;
+  const from = u.staffName || '', nowIso = new Date().toISOString(), byId = {};
+  APP.users.forEach(x=>{ byId[x.id] = x; });
+  const picks = [...document.querySelectorAll('.rs-to')].filter(s=>s.value);
+  if(!picks.length) return;
+  btn.disabled = true; btn.textContent = '轉移中…';
+  const ops = [], mark = { handoverFrom: from, handoverAt: nowIso };
+  const who = myStaffName() || displayNameFor(APP.user.uid, APP.userEmail);
+  picks.forEach(s=>{
+    const k = s.dataset.kind, id = s.dataset.id, to = byId[s.value] || null;
+    if(k==='pl' && to) ops.push([doc(db,'personalProgress',id), stamp({ staffUid:to.id, staffName:to.staffName, ...mark })]);
+    if(k==='cal' && to) ops.push([doc(db,'personalCalendar',id), stamp({ staffUid:to.id, ...mark })]);
+    if(k==='fu' && to){ const f = (APP.data.customerFollowups||[]).find(x=>x.id===id); if(!f) return;
+      ops.push([doc(db,'customerFollowups',id), stamp({ assignee:to.staffName, ...mark })]); }
+    if(k==='lead'){ const l = (APP.data.webLeads||[]).find(x=>x.id===id); if(!l) return;
+      const hist = [...(l.history||[]), { at:nowIso, action:'reassign', to: to ? to.staffName : '', by:who, how:'handover' }];
+      ops.push([doc(db,'webLeads',id), stamp(to
+        ? { assignedStaff:to.staffName, assignMethod:'manual', slaStartAt:new Date(dpNextWork(Date.now())).toISOString(), remindedAt:null, escalatedAt:null, notifyPending:false, history:hist, ...mark }
+        : { assignedStaff:'', assignMethod:'unassigned', remindedAt:null, escalatedAt:null, notifyPending:false, history:hist, ...mark })]); }
+  });
+  try{
+    for(let i = 0; i < ops.length; i += 400){
+      const b = writeBatch(db);
+      ops.slice(i, i + 400).forEach(([ref, data])=>b.update(ref, data));
+      await b.commit();
+    }
+  }catch(err){ alert('轉移失敗，請檢查網路後再試一次（已經轉過去的不會重複）：' + (err && err.message || err)); btn.disabled = false; rsRefreshCount(); return; }
+  plToast(`已轉移 ${ops.length} 筆`);
+  openHandover(uidT);
+}
+function rsClose(){ const b = document.getElementById('modal-box'); if(b) b.classList.remove('rs-box'); closeModal(); render(); }
+function resignedHTML(){
+  return `<div class="pending-screen"><div class="pending-box">
+    <h2>這個帳號已停用</h2>
+    <p>你的帳號（${escHtml(APP.userEmail)}）已經停止使用。如果有問題，請聯絡管理員。</p>
+    <button class="btn ghost" id="pending-logout" style="margin-top:16px;">登出</button>
+  </div></div>`;
+}
+function rsEven(){
+  const on = [...document.querySelectorAll('[data-rs-even][aria-pressed="true"]')].map(b=>b.dataset.rsEven);
+  if(!on.length) return;
+  ['pl','fu','lead','cal'].forEach(k=>{
+    const sels = [...document.querySelectorAll(`.rs-to[data-kind="${k}"]`)];
+    const pool = on.filter(v=>sels[0] && [...sels[0].options].some(o=>o.value===v));
+    if(!pool.length) return;
+    sels.forEach((s, i)=>{ s.value = pool[i % pool.length]; });
+  });
+  const a = document.getElementById('rs-all'); if(a) a.value = '';
+  rsRefreshCount();
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-rs-even]'); if(!b) return;
+  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')==='true' ? 'false' : 'true'); rsEven();
+});
+document.addEventListener('change', e=>{
+  if(e.target.id==='rs-all'){ document.querySelectorAll('[data-rs-even]').forEach(b=>b.setAttribute('aria-pressed','false')); const v = e.target.value; if(!v) return;
+    document.querySelectorAll('.rs-to').forEach(s=>{ if([...s.options].some(o=>o.value===v)) s.value = v; }); rsRefreshCount(); return; }
+  if(e.target.classList && e.target.classList.contains('rs-to')){ const a = document.getElementById('rs-all'); if(a) a.value = ''; rsRefreshCount(); }
+});
 
 /* ---------------- Router render ---------------- */
 function updateDailyBonusPulse(){
@@ -3853,7 +4050,7 @@ function notifPanelHtml(){
     ${items}`;
 }
 function openAnnouncementModal(){
-  const staffList = APP.users.filter(u=>u.staffName);
+  const staffList = APP.users.filter(u=>u.staffName && u.role!=='resigned');
   document.getElementById('modal-overlay').style.display = 'flex';
   document.getElementById('modal-box').innerHTML = `
     <div class="modal-head"><h3>發布公告／傳訊息</h3><button type="button" class="icon-btn" data-action="close-modal">✕</button></div>
@@ -4289,7 +4486,7 @@ function xjsPeople(){
   const isWe = s => { const d = new Date(s + 'T00:00:00').getDay(); return d === 0 || d === 6; };
   const stage = c => STATUS_DONE.includes(c.status) ? 3 : STATUS_CLOSED.includes(c.status) ? -1 : c.status === '對保' ? 1 : c.status === '等撥款' ? 2 : 0;
   const people = APP.users.filter(u => u.role === 'staffSales' && u.staffName && !u.isXiaojiang && !seen.has(u.staffName) && seen.add(u.staffName)).map(u => {
-    const name = u.staffName, pp = APP.data.personalProgress.filter(r => r.staffUid === u.id || (!r.staffUid && r.staffName === name));
+    const name = u.staffName, pp = APP.data.personalProgress.filter(r => !r.handoverFrom && (r.staffUid === u.id || (!r.staffUid && r.staffName === name)));
     const byDay = {}; pp.forEach(r => { if(r.date) byDay[r.date] = (byDay[r.date] || 0) + 1; });
     const wd14 = d14.filter(s => !isWe(s)), avg = wd14.length ? wd14.reduce((a, s) => a + (byDay[s] || 0), 0) / wd14.length : 0;
     const prog = [...APP.data.progressAd, ...APP.data.progressChannel].filter(c => c.staff === name);
@@ -4321,7 +4518,7 @@ function xjsAlerts(people){
     if(p.leads >= 10 && p.conv != null && teamConv && p.conv < teamConv / 2) it.push({ lv:'m', c:'廣告轉換偏低' });
     if(p.leave) it.push({ lv:'l', c:'今天請假' + (p.due ? `（${p.due} 位今天該聯絡）` : '') });
     if(it.length) G.push({ p, items:it, lv:it.some(x => x.lv === 'h') ? 'h' : it.some(x => x.lv === 'm') ? 'm' : 'l' }); });
-  const names = fuStaffNames(), un = (APP.data.customerFollowups || []).filter(f => fuIsPartner(f, names) && !f.assignee && fuBucket(f) !== 'done').length;
+  const names = fuStaffNames(), un = (APP.data.customerFollowups || []).filter(f => fuIsPartner(f, names) && !fuAsg(f) && fuBucket(f) !== 'done').length;
   if(un) G.push({ lv:'h', t:`通路夥伴名下有 ${un} 位客人還沒派發`, s:'這些客人沒人收到關懷提醒' });
   return G.sort((a, b) => 'hml'.indexOf(a.lv) - 'hml'.indexOf(b.lv) || (b.items ? b.items.length : 0) - (a.items ? a.items.length : 0));
 }
@@ -4329,8 +4526,8 @@ function xjsAlerts(people){
 function xjsIssues(){
   const names = fuStaffNames(), now = new Date(), hm = now.getHours() * 60 + now.getMinutes(), weekday = ![0, 6].includes(now.getDay());
   const L = [];
-  const un = (APP.data.customerFollowups || []).filter(f => fuIsPartner(f, names) && !f.assignee && fuBucket(f) !== 'done').length;
-  if(un) L.push({ lv:'h', t:'通路夥伴的客人沒人收到關懷提醒', s:`還有 ${un} 位客人沒派發給業務` });
+  const un = (APP.data.customerFollowups || []).filter(f => fuIsPartner(f, names) && !fuAsg(f) && fuBucket(f) !== 'done').length;
+  if(un) L.push({ lv:'h', t:'通路／離職同事的客人沒人收到關懷提醒', s:`還有 ${un} 位客人沒派發給業務` });
   const pg = [...APP.data.progressAd, ...APP.data.progressChannel].filter(c => c.status === '對保' && c.staff && !names.has(c.staff)).length;
   if(pg) L.push({ lv:'h', t:'對保追蹤跳過通路夥伴的案件', s:`${pg} 件對保中的案子不會提醒任何人` });
   if(weekday && hm >= 12 * 60 && !APP.data.personalProgress.some(r => r.date === todayStr())) L.push({ lv:'h', t:'今天還沒有任何客人紀錄', s:'中午過後全公司都沒登記，可能有人卡住或系統異常' });
@@ -5646,7 +5843,7 @@ function openAttendanceModal(){
     <label class="field"><span>結束日期</span><input type="date" name="endDate" value="${today}" required/></label>
     <p style="color:var(--muted);font-size:12px;margin:-8px 0 12px;">單天請假：開始日期跟結束日期填同一天即可；請多天連續假，系統會自動幫你展開成每一天各一筆紀錄。中途離開／外出(時數)僅限單天。</p>
     <label class="field"><span>假別</span><select name="leaveType" onchange="
-      document.getElementById('attendance-time-fields').style.display = ${JSON.stringify(LEAVE_TYPES_HOURLY)}.includes(this.value) ? 'block' : 'none';
+      document.getElementById('attendance-time-fields').style.display = ${JSON.stringify(LEAVE_TYPES_HOURLY).replace(/"/g,"'")}.includes(this.value) ? 'block' : 'none';
       document.getElementById('attendance-cert-field').style.display = this.value==='病假' ? 'block' : 'none';
     ">${LEAVE_TYPE_OPTIONS.map(o=>`<option value="${o}">${o}</option>`).join('')}</select></label>
     <div id="attendance-time-fields" style="display:none;">
@@ -5714,7 +5911,7 @@ function openEditAttendanceModal(recordId){
   openModal('編輯請假紀錄', `
     <label class="field"><span>日期</span><input type="date" name="date" value="${a.date}" required/></label>
     <label class="field"><span>假別</span><select name="leaveType" onchange="
-      document.getElementById('edit-attendance-time-fields').style.display = ${JSON.stringify(LEAVE_TYPES_HOURLY)}.includes(this.value) ? 'block' : 'none';
+      document.getElementById('edit-attendance-time-fields').style.display = ${JSON.stringify(LEAVE_TYPES_HOURLY).replace(/"/g,"'")}.includes(this.value) ? 'block' : 'none';
     ">${LEAVE_TYPE_OPTIONS.map(o=>`<option value="${o}" ${a.leaveType===o?'selected':''}>${o}</option>`).join('')}</select></label>
     <div id="edit-attendance-time-fields" style="display:${isHourly?'block':'none'};">
       <label class="field"><span>開始時間</span><input type="time" name="startTime" value="${a.startTime||''}"/></label>
@@ -5845,7 +6042,7 @@ const CR_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 
 function crContactsHTML(){
   const me = APP.user.uid, q = APP.chatFind.trim().toLowerCase();
-  const rows = APP.users.filter(u=>u.id!==me && u.role!=='pending').map(u=>{
+  const rows = APP.users.filter(u=>u.id!==me && u.role!=='pending' && (u.role!=='resigned' || crThread(u.id).length)).map(u=>{
     const t = crThread(u.id), last = t[t.length-1];
     return { u, name: crName(u), last, unread: t.filter(m=>m.recipientUid===me && !m.read).length };
   }).filter(r=>!q || (r.name + ' ' + (r.u.staffName||'') + ' ' + (r.u.email||'')).toLowerCase().includes(q))
@@ -6099,7 +6296,7 @@ function crFwOpen(mid, only){
 function crFwClose(){ CR.fw = null; crOverlay('cr-fws', ''); if(!CR.lb && !document.getElementById('cr-gal')) document.body.classList.remove('pa-lock'); }
 function crFwPeople(){
   const me = APP.user.uid, F = CR.fw, q = F.q.toLowerCase();
-  return APP.users.filter(u=>u.id!==me && u.role!=='pending' && u.id!==APP.chatRoomActivePeer)
+  return APP.users.filter(u=>u.id!==me && u.role!=='pending' && u.role!=='resigned' && u.id!==APP.chatRoomActivePeer)
     .map(u=>{ const t = crThread(u.id); return { u, name: crName(u), at: t.length ? String(t[t.length-1]._at||'') : '' }; })
     .filter(r=>!q || (r.name + ' ' + (r.u.staffName||'')).toLowerCase().includes(q))
     .sort((a, b)=>b.at.localeCompare(a.at));
@@ -6320,9 +6517,14 @@ function openCalendarModal(){
    畫面上不用「逾期／到期」字眼（業務會以為是客人沒繳費）。 */
 const FU_RES = { need:['有新需求','想再貸、增貸、轉貸'], no:['暫時不需要','沒有資金需求'], miss:['聯絡不到','不算完成，3 天後再提醒'], ref:['幫忙介紹朋友','介紹了新客人'] };
 const FU_MISS_RETRY_DAYS = 3;
-function fuStaffNames(){ return new Set(APP.users.filter(u=>u.staffName).map(u=>u.staffName)); }
+function fuStaffNames(){ return new Set(APP.users.filter(u=>u.staffName && u.role!=='resigned').map(u=>u.staffName)); }
+/* 2026-12-01 離職：離職同事的名字（他留下的關懷客人會進「派發」區，標「離職」） */
+function fuGoneNames(){ return new Set(APP.users.filter(u=>u.staffName && u.role==='resigned').map(u=>u.staffName)); }
+function fuFromChip(f){ return fuGoneNames().has(f.staff) ? `<span class="fu-chip gone">離職：${escHtml(f.staff)}</span>` : `<span class="fu-chip ch">${escHtml(f.staff||'沒填介紹人')}</span>`; }
 function fuIsPartner(f, names){ names = names || fuStaffNames(); return names.size>0 && (!f.staff || !names.has(f.staff)); }
-function fuOwner(f, names){ return fuIsPartner(f, names) ? (f.assignee||'') : (f.staff||''); }
+/* 派給的人已經離職＝當作還沒派 */
+function fuAsg(f){ return f.assignee && !fuGoneNames().has(f.assignee) ? f.assignee : ''; }
+function fuOwner(f, names){ return fuIsPartner(f, names) ? fuAsg(f) : (f.staff||''); }
 /* 目前要做第幾次、還有幾天（負數＝已經超過幾天） */
 function fuStage(f){
   const st = followupStages(f);
@@ -6365,7 +6567,7 @@ function fuNotifRowsHTML(){
   if(t.n) h += `<div class="fu-nrow" data-action="nav" data-view="customerFollowupPersonal">📞 今天有 <b>${t.n}</b> 位客人該關懷${t.od?`（${t.od} 位已經超過時間）`:''}<small>處理完才會消失・點一下看清單</small></div>`;
   if(isCore() || isStaffAdmin()){
     const names = fuStaffNames(), all = APP.data.customerFollowups||[];
-    const od = all.filter(f=>fuBucket(f)==='od').length, un = all.filter(f=>fuIsPartner(f, names) && !f.assignee && fuBucket(f)!=='done').length;
+    const od = all.filter(f=>fuBucket(f)==='od').length, un = all.filter(f=>fuIsPartner(f, names) && !fuAsg(f) && fuBucket(f)!=='done').length;
     if(od || un) h += `<div class="fu-nrow" data-action="nav" data-view="customerFollowupOverview">📋 全公司超過時間還沒關懷 <b>${od}</b> 位・通路客人還沒派發 <b>${un}</b> 位<small>點一下看總覽</small></div>`;
   }
   return h;
@@ -6375,10 +6577,10 @@ function fuState(){ if(!APP.fu) APP.fu = { tab:'staff', mcol:'od', q:'', staff:'
 function fuAssignableStaff(){ return Array.from(new Set(APP.users.filter(u=>u.staffName && ['staffSales','staffAdmin','admin','editor'].includes(u.role)).map(u=>u.staffName))).sort(); }
 function fuCardHTML(f, opt){
   const s = fuStage(f), b = fuBucket(f), last = fuLast(f), unpaid = f.paymentStatus==='unpaid';
-  const partner = opt.names && fuIsPartner(f, opt.names) ? f.staff : '';
+  const partner = opt.names && fuIsPartner(f, opt.names) ? f.staff : '', gone = partner && fuGoneNames().has(partner);
   const tel = (f.phone||'').replace(/[^\d+]/g,'');
   return `<div class="fu-card${unpaid?' unpaid':''}">
-    <div class="fu-r1"><b>${escHtml(f.customer||'未填')}</b>${f.plan?`<span class="fu-chip">${escHtml(f.plan)}</span>`:''}${partner?`<span class="fu-chip ch">通路：${escHtml(partner)}</span>`:''}${unpaid?'<span class="fu-chip unpaid">未繳費</span>':''}${opt.core?`<span class="fu-own">負責 ${escHtml(fuOwner(f, opt.names)||'—')}</span>`:''}</div>
+    <div class="fu-r1"><b>${escHtml(f.customer||'未填')}</b>${f.plan?`<span class="fu-chip">${escHtml(f.plan)}</span>`:''}${partner?(gone?`<span class="fu-chip gone">原業務：${escHtml(partner)}（離職）</span>`:`<span class="fu-chip ch">通路：${escHtml(partner)}</span>`):''}${unpaid?'<span class="fu-chip unpaid">未繳費</span>':''}${opt.core?`<span class="fu-own">負責 ${escHtml(fuOwner(f, opt.names)||'—')}</span>`:''}</div>
     <div class="fu-due ${b}">${fuDueText(s, b)}</div>
     <div class="fu-last">撥款 ${fuMD(f.disbursedDate)||'—'}${last ? `・上次 ${last.res && FU_RES[last.res] ? `<span class="fu-res ${last.res}">${FU_RES[last.res][0]}</span>` : '<span class="fu-res">已完成</span>'}${last.n?' '+escHtml(last.n):''}` : ''}</div>
     ${s.all ? '' : `<div class="fu-r3">${tel?`<a class="fu-tel" href="tel:${tel}">📞 ${escHtml(f.phone)}</a>`:'<span class="fu-notel">沒有電話</span>'}<button type="button" class="fu-btn${b==='od'?' red':b==='soon'||b==='later'?' ghost':''}" data-fu-rec="${f.id}">${b==='soon'||b==='later' ? '提早記錄' : '記錄'}</button></div>`}
@@ -6414,18 +6616,18 @@ function fuFilter(L, opt){
 function fuPartnerHTML(L, opt){
   const S = fuState(), staff = fuAssignableStaff();
   L = L.filter(f=>fuBucket(f)!=='done');
-  const un = L.filter(f=>!f.assignee), asg = L.filter(f=>f.assignee);
+  const un = L.filter(f=>!fuAsg(f)), asg = L.filter(f=>fuAsg(f));
   [...S.sel].forEach(id=>{ if(!un.concat(asg).some(f=>f.id===id)) S.sel.delete(id); });
   const row = f => { const s = fuStage(f), b = fuBucket(f), tel = (f.phone||'').replace(/[^\d+]/g,'');
-    return `<div class="fu-citem${f.assignee?'':' un'}"><input type="checkbox" data-fu-pick="${f.id}" ${S.sel.has(f.id)?'checked':''} aria-label="選 ${escAttr(f.customer||'')}">
+    return `<div class="fu-citem${fuAsg(f)?'':' un'}"><input type="checkbox" data-fu-pick="${f.id}" ${S.sel.has(f.id)?'checked':''} aria-label="選 ${escAttr(f.customer||'')}">
       <div class="fu-who"><b>${escHtml(f.customer||'未填')}</b><div class="fu-sub">${tel?`<a class="fu-tel" href="tel:${tel}">📞 ${escHtml(f.phone)}</a>`:''}${f.plan?`<span class="fu-chip">${escHtml(f.plan)}</span>`:''}${f.paymentStatus==='unpaid'?'<span class="fu-chip unpaid">未繳費</span>':''}</div></div>
-      <div><span class="fu-chip ch">${escHtml(f.staff||'沒填介紹人')}</span><div class="fu-last" style="margin-top:4px">撥款 ${fuMD(f.disbursedDate)||'—'}</div></div>
+      <div>${fuFromChip(f)}<div class="fu-last" style="margin-top:4px">撥款 ${fuMD(f.disbursedDate)||'—'}</div></div>
       <div class="fu-due ${b==='od'||b==='td'?b:'later'}">${fuDueText(s, b)}</div>
-      <div class="fu-asg"><select class="fu-sel" data-fu-asg="${f.id}" aria-label="派給"><option value="">${f.assignee?'改派給…':'派給…'}</option>${staff.map(x=>`<option ${x===f.assignee?'selected':''}>${escHtml(x)}</option>`).join('')}</select>${f.assignee?`<span class="fu-ok">✓ ${escHtml(f.assignee)}</span>`:''}</div></div>`; };
+      <div class="fu-asg"><select class="fu-sel" data-fu-asg="${f.id}" aria-label="派給"><option value="">${fuAsg(f)?'改派給…':'派給…'}</option>${staff.map(x=>`<option ${x===f.assignee?'selected':''}>${escHtml(x)}</option>`).join('')}</select>${fuAsg(f)?`<span class="fu-ok">✓ ${escHtml(f.assignee)}</span>`:''}</div></div>`; };
   return `<div class="fu-assignbar"><span>還沒派發 <b>${un.length}</b> 位</span><span style="flex:1"></span><span>已選 <b>${S.sel.size}</b> 位，派給</span>
     <select class="fu-sel" id="fu-bulk" aria-label="一次派給"><option value="">選業務</option>${staff.map(x=>`<option ${x===S.bulk?'selected':''}>${escHtml(x)}</option>`).join('')}</select>
     <button type="button" class="fu-btn" data-fu-bulk ${S.sel.size&&S.bulk?'':'disabled'}>派發</button></div>
-    <p class="fu-hint">通路夥伴介紹、夥伴沒有系統帳號的客人。派給公司業務後，那位業務自己的「客戶關懷追蹤」就看得到，也會收到提醒。三次都完成的不列出來。</p>
+    <p class="fu-hint">通路夥伴介紹的客人，以及離職同事留下的客人（標「離職」，包括他的案件之後撥款自動建立的）。派給公司業務後，那位業務自己的「客戶關懷追蹤」就看得到，也會收到提醒。三次都完成的不列出來。</p>
     <div class="fu-sec"><h2><span class="fu-dot" style="background:#5B3CC4"></span>還沒派發<small>${un.length} 位</small></h2>${un.length?`<div class="fu-list">${un.map(row).join('')}</div>`:'<div class="fu-empty">都派發了</div>'}</div>
     <div class="fu-sec"><h2><span class="fu-dot" style="background:#11734B"></span>已派發<small>${asg.length} 位</small></h2>${asg.length?`<div class="fu-list">${asg.map(row).join('')}</div>`:'<div class="fu-empty">還沒有</div>'}</div>`;
 }
@@ -6444,13 +6646,13 @@ function customerFollowupPersonalView(){
 function customerFollowupOverviewHTML(){
   const names = fuStaffNames(), S = fuState(), opt = { core:true, names };
   const all = APP.data.customerFollowups||[];
-  const staffL = all.filter(f=>!fuIsPartner(f, names) || f.assignee), partL = all.filter(f=>fuIsPartner(f, names));
-  const partnerUn = partL.filter(f=>!f.assignee && fuBucket(f)!=='done').length;
+  const staffL = all.filter(f=>!fuIsPartner(f, names) || fuAsg(f)), partL = all.filter(f=>fuIsPartner(f, names));
+  const partnerUn = partL.filter(f=>!fuAsg(f) && fuBucket(f)!=='done').length;
   const base = fuFilter(S.tab==='partner' ? partL : staffL, opt);
   const shown = S.unpaid ? base.filter(f=>f.paymentStatus==='unpaid') : base;
   return `<div class="fu-root">
     <div class="page-header"><div><h1 class="page-title">客戶關懷追蹤總覽</h1><p class="page-sub">${FU_SUB}</p></div></div>
-    <div class="fu-tabs"><button type="button" data-fu-tab="staff" aria-pressed="${S.tab==='staff'}">公司業務的客人</button><button type="button" data-fu-tab="partner" aria-pressed="${S.tab==='partner'}">通路夥伴的客人${partnerUn?`<b>${partnerUn}</b>`:''}</button></div>
+    <div class="fu-tabs"><button type="button" data-fu-tab="staff" aria-pressed="${S.tab==='staff'}">公司業務的客人</button><button type="button" data-fu-tab="partner" aria-pressed="${S.tab==='partner'}">通路／離職同事的客人${partnerUn?`<b>${partnerUn}</b>`:''}</button></div>
     ${S.tab==='partner' ? fuToolsHTML(base, opt) + fuPartnerHTML(shown, opt) : fuToolsHTML(base, opt) + fuBoardHTML(shown, opt)}
     <div class="fu-foot">撥款完成的案件會自動建立關懷紀錄。如果有漏掉的，可以 <button type="button" class="fu-link" data-action="backfill-followups">整理現有撥款客戶</button></div></div>`;
 }
@@ -6627,7 +6829,7 @@ function staffOverviewHTML(){
   const today = todayStr();
   const bonusMap = soMonthBonusMap();
   const seen = new Set();
-  const people = APP.users.filter(u=>u.staffName && !u.isXiaojiang && !seen.has(u.staffName) && seen.add(u.staffName)).map(u=>{
+  const people = APP.users.filter(u=>u.staffName && u.role!=='resigned' && !u.isXiaojiang && !seen.has(u.staffName) && seen.add(u.staffName)).map(u=>{
     const name = u.staffName;
     const all = [...APP.data.progressAd.filter(c=>c.staff===name), ...APP.data.progressChannel.filter(c=>c.staff===name)];
     const done = all.filter(c=>STATUS_DONE.includes(c.status) && monthKey(c.disbursedDate || c.date)===nowMonthKey).length;
@@ -6804,6 +7006,7 @@ function plInStat(c){
 }
 function plFiltered(){
   const S = plS(), q = S.search.trim().toLowerCase();
+  if(S.ho && !q) return plMine().filter(c=>c.handoverFrom);
   return plMine().filter(c=> (q || plInQuick(c))
     && (q || S.group==='all' || (S.group==='ended')===plIsEnded(c.contactStatus))
     && (!S.status || c.contactStatus===S.status)
@@ -6864,7 +7067,7 @@ const plFBtn = (k, label, cls) => `<button type="button" class="pl-fpk${cls?' '+
 const plSortBtn = () => { const S = plS(); return plFBtn('sort', `⇅ ${PL_SORTS.find(s=>s[0]===S.sort.key)[1]}・${plDirLabel(S.sort.key, S.sort.dir)}`, 'pl-sortsel'); };
 
 function plStatsHTML(){
-  const S = plS(), mon = plMine().filter(c=>(c.date||'').startsWith(plThisM()));
+  const S = plS(), mon = plMine().filter(c=>!c.handoverFrom && (c.date||'').startsWith(plThisM()));
   const plain = S.group==='all' && !S.status && !S.product && S.quick==='month' && !lxSearching(S);
   const it = (k, v, act, on)=>`<button type="button" class="pl-stat" data-pl-stat="${act}" aria-pressed="${on}"><div class="k">${k}</div><div class="v">${v}</div></button>`;
   return `<div class="pl-stats">
@@ -6902,7 +7105,7 @@ function plRowsHTML(all, m, limit, moreKey){
   if(m) return `<div class="pl-cards">${plWithMonths(all, rows, (c, i)=>{
     const extra = [c.source && c.source!=='公司' ? c.source : '', c.lineId ? 'LINE '+c.lineId : ''].filter(Boolean).join(' ');
     return `<div class="pl-card">
-      <div class="top"><span class="no">${i+1}</span>${plTxt(c,'customer','客戶姓名','cname')}${plPickBtn(c,'contactStatus')}</div>
+      <div class="top"><span class="no">${i+1}</span>${plTxt(c,'customer','客戶姓名','cname')}${c.handoverFrom ? `<span class="pl-hotag">交接自 ${escHtml(c.handoverFrom)}</span>` : ''}${plPickBtn(c,'contactStatus')}</div>
       <div class="line2"><span class="ph">${plTxt(c,'phone','電話','sub')}${extra?`<span class="srcx">${escHtml(extra)}</span>`:''}</span>${plPickBtn(c,'dealProduct')}</div>
       ${plDetailBox(c)}
       ${plTxt(c,'caseRemark','案件狀況備註','nbox')}
@@ -6916,7 +7119,7 @@ function plRowsHTML(all, m, limit, moreKey){
     <tbody>${plWithMonths(all, rows, (c, i)=>`<tr>
       <td class="no">${i+1}</td>
       <td class="date">${lxDateCtl('pl', c, true)}</td>
-      <td>${plTxt(c,'customer','客戶姓名','cname')}${plTxt(c,'phone','電話','sub')}${c.source && c.source!=='公司' ? `<div class="pl-sub">${escHtml(c.source)}</div>` : ''}${c.lineId?`<div class="pl-sub">LINE ${escHtml(c.lineId)}</div>`:''}</td>
+      <td>${plTxt(c,'customer','客戶姓名','cname')}${plTxt(c,'phone','電話','sub')}${c.handoverFrom ? `<div><span class="pl-hotag">交接自 ${escHtml(c.handoverFrom)}</span></div>` : ''}${c.source && c.source!=='公司' ? `<div class="pl-sub">${escHtml(c.source)}</div>` : ''}${c.lineId?`<div class="pl-sub">LINE ${escHtml(c.lineId)}</div>`:''}</td>
       <td>${plPickBtn(c,'dealProduct')}</td>
       <td>${plPickBtn(c,'contactStatus')}</td>
       <td>${plDetailBox(c)}</td>
@@ -7043,10 +7246,20 @@ function plPageHTML(){
   const all = plSorted(plFiltered());
   setTimeout(plAfterRender, 0);
   return `<div class="pl-root">
-    ${plStatsHTML()}${plFilterHTML(m, all.filter(c=>!plHasContact(c)).length)}${lxToolbarHTML('pl', '新增記錄', true)}${plListHTML(m, all)}
+    ${plStatsHTML()}${plHoBannerHTML()}${plFilterHTML(m, all.filter(c=>!plHasContact(c)).length)}${lxToolbarHTML('pl', '新增記錄', true)}${plListHTML(m, all)}
     ${plModalHTML()}${plPopHTML()}
   </div>`;
 }
+/* 2026-12-01 離職交接：別人交接給我的客人（保留原本登記日期，所以預設的「本月」看不到 → 上方提示＋一鍵只看這些） */
+function plHoBannerHTML(){
+  const S = plS(), ho = plMine().filter(c=>c.handoverFrom);
+  if(!ho.length) return '';
+  const recent = ho.filter(c=>Date.now() - new Date(c.handoverAt||0).getTime() < 30*864e5);
+  if(!S.ho && !recent.length) return '';
+  const from = [...new Set((S.ho ? ho : recent).map(c=>c.handoverFrom))].join('、');
+  return `<div class="pl-ho${S.ho?' on':''}"><div><b>${S.ho ? `正在看交接給你的客人 ${ho.length} 位` : `${escHtml(from)} 交接給你 ${recent.length} 位客人`}</b><span>${S.ho ? '原本的登記日期、聯絡狀態、備註都保留著，可以接著開發' : '保留原本的登記日期，所以「本月」可能看不到'}</span></div><button type="button" class="pl-btn ${S.ho?'sec':''}" data-pl-ho>${S.ho ? '回到全部' : '只看這些'}</button></div>`;
+}
+document.addEventListener('click', e=>{ if(e.target.closest('[data-pl-ho]')){ const S = plS(); S.ho = !S.ho; S.limit = 200; plRender(); } });
 // 畫好之後：備註框依內容長高；選項面板下面放不下就往上開
 function plAfterRender(){
   document.querySelectorAll('.pl-root textarea.pl-t').forEach(plGrow);
@@ -11182,7 +11395,7 @@ function openModal(title, bodyHtml, formId, onSubmit){
       <div class="modal-actions"><button type="button" class="btn ghost" data-action="close-modal">取消</button><button type="submit" class="btn primary">儲存</button></div>
     </form>`;
 }
-function closeModal(){ document.getElementById('modal-overlay').style.display = 'none'; modalOnSubmit = null; }
+function closeModal(){ document.getElementById('modal-overlay').style.display = 'none'; modalOnSubmit = null; const mb = document.getElementById('modal-box'); if(mb) mb.classList.remove('rs-box'); }
 function openStaleCasesModal(){
   const list = getStaleCases();
   const nowMs = Date.now();
@@ -11369,7 +11582,7 @@ function buildAttendanceRowHtml(r, idx){
     <input type="date" class="ai-row-field" data-key="date" value="${r.date||todayStr()}" style="width:140px;padding:4px;border:1px solid var(--border);border-radius:6px;"/>
     <select class="ai-row-field" data-key="leaveType" onchange="
       const wrap = this.closest('.tx-row').querySelector('.ai-attendance-time-wrap');
-      if(wrap) wrap.style.display = ${JSON.stringify(LEAVE_TYPES_HOURLY)}.includes(this.value) ? 'flex' : 'none';
+      if(wrap) wrap.style.display = ${JSON.stringify(LEAVE_TYPES_HOURLY).replace(/"/g,"'")}.includes(this.value) ? 'flex' : 'none';
     " style="padding:4px;border:1px solid var(--border);border-radius:6px;">
       ${LEAVE_TYPE_OPTIONS.map(o=>`<option value="${o}" ${(r.leaveType||'事假')===o?'selected':''}>${o}</option>`).join('')}
     </select>
@@ -12671,6 +12884,10 @@ document.addEventListener('click', (e)=>{
       APP.view = el.dataset.view; if(leftRoom) renderRoot(); else render(); closeSidebar(); return;
     }
     if(action==='close-modal'){ closeModal(); return; }
+    if(action==='rs-close'){ rsClose(); return; }
+    if(action==='rs-handover'){ openHandover(el.dataset.uid); return; }
+    if(action==='rs-confirm'){ rsConfirm(el.dataset.uid, el); return; }
+    if(action==='rs-apply'){ rsApply(el.dataset.uid, el); return; }
     if(action==='open-stale-cases-modal'){ openStaleCasesModal(); return; }
     if(action==='goto-progress-from-modal'){ closeModal(); APP.view='progress'; render(); return; }
     if(action==='toggle-notif-panel'){ toggleNotifPanel(); return; }
@@ -13540,6 +13757,7 @@ document.addEventListener('change', (e)=>{
   }
   if(e.target.dataset && e.target.dataset.userRole!==undefined){
     const uidTarget = e.target.dataset.uid;
+    if(e.target.value==='resigned'){ const cur = APP.users.find(x=>x.id===uidTarget); e.target.value = cur ? cur.role : 'pending'; openResignConfirm(uidTarget); return; }
     updateDoc(doc(db,'users',uidTarget), { role: e.target.value }).then(()=>render());
     return;
   }
