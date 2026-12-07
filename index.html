@@ -1372,6 +1372,15 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23596277' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;}
   .pl-inl.pr{border-radius:8px;font-weight:500;}
   .pl-inl.cs{border-radius:8px;font-weight:500;}
+  .pl-inl.it{border-radius:8px;font-weight:600;}
+  /* 介紹人（2026-12-04）：每個業務自己的選單 */
+  .pl-card .line3{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--pl-muted);} .pl-card .line3 .pl-inl{min-height:30px;max-width:70%;}
+  .pl-introadd{display:flex;gap:6px;} .pl-introadd input{flex:1;min-width:0;border:1px solid var(--pl-line);border-radius:9px;padding:8px 10px;font-size:14px;font-family:inherit;}
+  .pl-introadd button{border:0;border-radius:9px;padding:8px 12px;background:#2E5BFF;color:#fff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;}
+  .pl-intromng{display:grid;gap:4px;border-top:1px solid var(--pl-line);padding-top:8px;}
+  .pl-intromng .r{display:flex;align-items:center;gap:4px;font-size:13.5px;} .pl-intromng .r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pl-intromng .r button{border:1px solid var(--pl-line);background:#fff;border-radius:7px;min-width:34px;height:32px;font-size:12.5px;cursor:pointer;color:var(--pl-ink);} .pl-intromng .r button:disabled{opacity:.35;cursor:default;} .pl-intromng .r button.del{color:#C62C2C;padding:0 8px;}
+  .pl-intronote{font-size:12px;color:var(--pl-muted);line-height:1.6;}
   .pl-inl.empty{background-color:transparent;border:1px dashed #A9B1C4;color:var(--pl-muted);font-weight:500;}
   .pl-table td .pl-inl{width:100%;}
   /* 名字、電話、案件狀況備註：平常像文字，點了就能改，離開欄位自動儲存 */
@@ -1933,7 +1942,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
-const APP_BUILD = '2026-12-02-02';
+const APP_BUILD = '2026-12-07-01';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB527mQtDRdH4BYW4WIB0lDOOqHUpff2Ws",
@@ -7023,10 +7032,10 @@ const PL_SOURCES = ['自己','公司'];
 /* 來源三顆按鈕：自己／公司是固定值，其他（含舊資料的自由文字）都算「自己打字」 */
 const plSrcFree = (M, r) => M.srcFree || (!!r.source && !PL_SOURCES.includes(r.source));
 const PL_NEUTRAL = ['#EEF1F7','#2B3245'];
-const PL_LABEL = { customer:'客戶姓名', phone:'電話', caseRemark:'案件狀況備註', dealProduct:'方案', contactStatus:'聯絡狀態', caseStatus:'案件狀態' };
-const PL_SORTS = [['date','日期'],['customer','客戶'],['dealProduct','方案'],['contactStatus','聯絡狀態'],['latestNote','客戶詳細資料'],['caseRemark','案件狀況備註'],['caseStatus','案件狀態']];
-// 各欄寬度（%）：#、日期、客戶、方案、聯絡狀態、客戶詳細資料、案件狀況備註、案件狀態、編輯/刪除
-const PL_COLW = [3.5, 6, 14.5, 10, 14, 14, 18.5, 10.5, 9];
+const PL_LABEL = { introducer:'介紹人', customer:'客戶姓名', phone:'電話', caseRemark:'案件狀況備註', dealProduct:'方案', contactStatus:'聯絡狀態', caseStatus:'案件狀態' };
+const PL_SORTS = [['date','日期'],['customer','客戶'],['introducer','介紹人'],['dealProduct','方案'],['contactStatus','聯絡狀態'],['latestNote','客戶詳細資料'],['caseRemark','案件狀況備註'],['caseStatus','案件狀態']];
+// 各欄寬度（%）：#、日期、客戶、介紹人、方案、聯絡狀態、客戶詳細資料、案件狀況備註、案件狀態、編輯/刪除
+const PL_COLW = [3.5, 6, 12, 11, 9, 13.5, 11.5, 14.5, 10, 9];
 const plZh = new Intl.Collator('zh-Hant-TW');
 
 function plS(){
@@ -7045,11 +7054,21 @@ const plMD = d => d ? d.slice(5).replace('-','/') : '—';
 const plHasContact = c => hasValidPhone(c.phone);
 const plMine = () => (APP.data.personalProgress||[]).filter(c=>c.staffUid===effectiveUid());
 const plOrder = { dealProduct: DEAL_PRODUCT_OPTIONS, contactStatus: PL_STATUS_ALL.map(s=>s[0]), caseStatus: ['', ...LOG_CASE_STATUS_OPTIONS] };
+/* 介紹人（2026-12-04）：每個業務自己的下拉選單，存在 staffProfiles/{uid}.plIntroducers（字串陣列）。
+   從選單刪掉名字不會改到已經填的客人；核心進業務房間時看到／改的是那位業務的選單 */
+const plIntroList = () => { const a = (APP.staffProfiles[effectiveUid()]||{}).plIntroducers; return Array.isArray(a) ? a : []; };
+Object.defineProperty(plOrder, 'introducer', { get: plIntroList, enumerable:true });
+function plIntroSave(list){
+  const id = effectiveUid(); if(!id) return;
+  APP.staffProfiles[id] = { ...(APP.staffProfiles[id]||{}), plIntroducers:list };
+  return saveStaffProfile(id, { plIntroducers:list }).catch(plFail);
+}
 function plOptColor(f, v){
   if(!v) return null;
   if(f==='dealProduct'){ const c = colorForOption(v, 'dealProduct'); return [c.bg, c.text]; } // 沿用「選單顏色設定」
   if(f==='contactStatus'){ const cu = APP.data.optionColors && APP.data.optionColors.contactStatus && APP.data.optionColors.contactStatus[v]; if(cu) return [cu.bg, cu.text];
     const s = PL_STATUS_ALL.find(x=>x[0]===v); return s ? [s[1], s[2]] : PL_NEUTRAL; }
+  if(f==='introducer') return ['#FFF3E2','#8A4B08'];
   if(f==='caseStatus') return ocPair(ocOpt('plCaseStatus', v)) || (v==='核准' ? ['#E3F5EA','#17663A'] : /婉拒|取消/.test(v) ? ['#ECEDF1','#5E6475'] : ['#EEF1F7','#3B4252']);
   return null;
 }
@@ -7058,7 +7077,7 @@ function plOptGroups(f){
   if(f==='contactStatus') return [['進行中', PL_STATUS_ACTIVE.map(s=>s[0])], ['已結束', PL_STATUS_ENDED.map(s=>s[0])]];
   return [['', LOG_CASE_STATUS_OPTIONS]];
 }
-const plEmptyText = f => f==='dealProduct' ? '選方案' : f==='contactStatus' ? '選聯絡狀態' : '未填';
+const plEmptyText = f => f==='dealProduct' ? '選方案' : f==='contactStatus' ? '選聯絡狀態' : f==='introducer' ? '選介紹人' : '未填';
 
 function plInQuick(c){
   const S = plS(), d = c.date||'';
@@ -7083,8 +7102,9 @@ function plFiltered(){
     && (q || S.group==='all' || (S.group==='ended')===plIsEnded(c.contactStatus))
     && (!S.status || c.contactStatus===S.status)
     && (!S.product || c.dealProduct===S.product)
+    && (!S.intro || (S.intro==='__none' ? !c.introducer : c.introducer===S.intro))
     && (q || plInStat(c))
-    && (!q || ['customer','phone','caseRemark','latestNote','dealProduct','contactStatus','caseStatus','source','transferTo','lineId','wizardHatNote']
+    && (!q || ['customer','phone','introducer','caseRemark','latestNote','dealProduct','contactStatus','caseStatus','source','transferTo','lineId','wizardHatNote']
       .some(k=>String(c[k]||'').toLowerCase().includes(q))));
 }
 // 排序：先依月份分段（日期舊→新時月份也舊→新），月份內照選的欄位排；空白的一律排最後
@@ -7114,14 +7134,14 @@ function plSummary(){
   if(lxSearching(plS())) return '搜尋中・全部日期';
   const S = plS();
   const g = S.status || { active:'進行中', ended:'已結束', all: S.stat ? '' : '全部狀態' }[S.group];
-  return `${plQuickLabel()}${g?'・'+g:''}${S.product?'・'+S.product:''}${S.stat?'・'+PL_STAT_NAME[S.stat]:''}`;
+  return `${plQuickLabel()}${g?'・'+g:''}${S.product?'・'+S.product:''}${S.intro?'・介紹人 '+(S.intro==='__none'?'未填':S.intro):''}${S.stat?'・'+PL_STAT_NAME[S.stat]:''}`;
 }
 
 // ---- 畫面片段 ----
 function plPickBtn(c, f, target){
   const v = c[f]||'', col = plOptColor(f, v);
-  const cls = (f==='dealProduct'?' pr':f==='caseStatus'?' cs':'') + (v?'':' empty');
-  return `<button type="button" class="pl-inl${cls}" data-pl-pk="${escAttr(target||c.id)}" data-pl-f="${f}" aria-haspopup="true" aria-label="${escAttr((c.customer||'')+' 的'+PL_LABEL[f]+'：'+(v||'未填'))}" style="${col?`background-color:${col[0]};color:${col[1]};`:''}">${escHtml(v||plEmptyText(f))}</button>`;
+  const cls = (f==='dealProduct'?' pr':f==='caseStatus'?' cs':f==='introducer'?' it':'') + (v?'':' empty');
+  return `<button type="button" class="pl-inl${cls}" data-pl-pk="${escAttr(target||c.id)}" data-pl-f="${f}" aria-haspopup="true" aria-label="${escAttr((c.customer||'')+' 的'+PL_LABEL[f]+'：'+(v||'未填'))}"${v ? ` title="${escAttr(v)}"` : ''} style="${col?`background-color:${col[0]};color:${col[1]};`:''}">${escHtml(v||plEmptyText(f))}</button>`;
 }
 // textarea 會吃掉開頭第一個換行，先多放一個，原本開頭有換行的備註才不會被改掉
 const plTa = v => '\n' + escHtml(v||'');
@@ -7155,10 +7175,11 @@ function plFilterHTML(m, nocN){
   const monSel = plFBtn('month', `月份：${S.quick.startsWith('m:')||S.quick.startsWith('y:') ? plQuickLabel() : S.quick==='month' ? '本月' : '全部月份'}`);
   const grpSel = plFBtn('group', `聯絡狀態：${S.status || {active:'進行中', ended:'已結束', all:'全部'}[S.group]}`);
   const prodSel = plFBtn('prod', `方案：${S.product||'全部'}`);
+  const introSel = plFBtn('intro', `介紹人：${S.intro ? (S.intro==='__none' ? '未填' : S.intro) : '全部'}`);
   const nocBtn = `<button type="button" class="pl-chip pl-noc" data-pl-noc aria-pressed="${!!APP.myLogNoContactCollapsed}">📵 ${APP.myLogNoContactCollapsed?'顯示':'隱藏'}無聯絡方式的客人（${nocN}）</button>`;
-  if(!m) return `<div class="pl-filters">${chips}${monSel}${grpSel}${prodSel}${nocBtn}</div>`;
+  if(!m) return `<div class="pl-filters">${chips}${monSel}${grpSel}${prodSel}${introSel}${nocBtn}</div>`;
   return `<div class="pl-filters">${chips}<button type="button" class="pl-chip pl-fbtn" data-pl-ftoggle aria-expanded="${S.filterOpen}">${escHtml(plSummary())} ▾</button>${plSortBtn()}${nocBtn}</div>
-    ${S.filterOpen ? `<div class="pl-panel">${monSel}${grpSel}${prodSel}<button type="button" class="pl-btn sec" data-pl-ftoggle>完成</button></div>` : ''}`;
+    ${S.filterOpen ? `<div class="pl-panel">${monSel}${grpSel}${prodSel}${introSel}<button type="button" class="pl-btn sec" data-pl-ftoggle>完成</button></div>` : ''}`;
 }
 // 每個月份前面一條分隔（顯示筆數）；列表跨年時月份上面再加年份分隔
 function plWithMonths(all, rows, row, head, yhead){
@@ -7179,6 +7200,7 @@ function plRowsHTML(all, m, limit, moreKey){
     return `<div class="pl-card">
       <div class="top"><span class="no">${i+1}</span>${plTxt(c,'customer','客戶姓名','cname')}${c.handoverFrom ? `<span class="pl-hotag">交接自 ${escHtml(c.handoverFrom)}</span>` : ''}${plPickBtn(c,'contactStatus')}</div>
       <div class="line2"><span class="ph">${plTxt(c,'phone','電話','sub')}${extra?`<span class="srcx">${escHtml(extra)}</span>`:''}</span>${plPickBtn(c,'dealProduct')}</div>
+      <div class="line3"><span>介紹人</span>${plPickBtn(c,'introducer')}</div>
       ${plDetailBox(c)}
       ${plTxt(c,'caseRemark','案件狀況備註','nbox')}
       ${S.delRow===c.id ? plDelCtl(c) : `<div class="foot"><span>${lxDateCtl('pl', c, true)}${c.wizardHatNote?'・'+whIcon(13)+' '+escHtml(c.wizardHatNote):''}</span><span class="pl-acts">${plPickBtn(c,'caseStatus')}<button type="button" class="pl-link" data-pl-open="${escAttr(c.id)}">編輯</button>${plDelCtl(c)}</span></div>`}
@@ -7192,14 +7214,15 @@ function plRowsHTML(all, m, limit, moreKey){
       <td class="no">${i+1}</td>
       <td class="date">${lxDateCtl('pl', c, true)}</td>
       <td>${plTxt(c,'customer','客戶姓名','cname')}${plTxt(c,'phone','電話','sub')}${c.handoverFrom ? `<div><span class="pl-hotag">交接自 ${escHtml(c.handoverFrom)}</span></div>` : ''}${c.source && c.source!=='公司' ? `<div class="pl-sub">${escHtml(c.source)}</div>` : ''}${c.lineId?`<div class="pl-sub">LINE ${escHtml(c.lineId)}</div>`:''}</td>
+      <td>${plPickBtn(c,'introducer')}</td>
       <td>${plPickBtn(c,'dealProduct')}</td>
       <td>${plPickBtn(c,'contactStatus')}</td>
       <td>${plDetailBox(c)}</td>
       <td>${plTxt(c,'caseRemark','客人狀況／問題')}</td>
       <td>${plPickBtn(c,'caseStatus')}</td>
       <td>${S.delRow===c.id ? plDelCtl(c) : `<div class="pl-acts"><button type="button" class="pl-link" data-pl-open="${escAttr(c.id)}">編輯</button>${plDelCtl(c)}</div>`}</td>
-    </tr>`, (k, n)=>`<tr class="pl-mrow"><td colspan="9"><div class="pl-mlabel">${k}<span class="pl-sub">${n} 筆</span></div></td></tr>`,
-      (y, n)=>`<tr class="pl-yrow"><td colspan="9"><div class="pl-yhead">${y}<span class="pl-sub">共 ${n} 筆</span></div></td></tr>`)}</tbody></table></div>${more}`;
+    </tr>`, (k, n)=>`<tr class="pl-mrow"><td colspan="10"><div class="pl-mlabel">${k}<span class="pl-sub">${n} 筆</span></div></td></tr>`,
+      (y, n)=>`<tr class="pl-yrow"><td colspan="10"><div class="pl-yhead">${y}<span class="pl-sub">共 ${n} 筆</span></div></td></tr>`)}</tbody></table></div>${more}`;
 }
 function plListHTML(m, all){
   const S = plS();
@@ -7239,11 +7262,29 @@ function plFilterPicker(k){
       + `<div class="pl-picks">${btn('y:'+py, `${py} 全年（${n(py)} 筆）`, S.quick==='y:'+py, PL_NEUTRAL, false).replace('class="pl-pill', 'class="pl-pill wide')}</div>`
       + `<div class="pl-picks mgrid">${months.map(mBtn).join('')}</div>`;
   }
+  if(k==='intro'){
+    const used = [...new Set(plMine().map(c=>c.introducer).filter(Boolean))];
+    const names = [...plIntroList(), ...used.filter(x=>!plIntroList().includes(x)).sort(plZh.compare)];
+    return `<div class="pl-picks">${btn('', '全部', !S.intro)}${names.map(x=>btn(x, x, S.intro===x, plOptColor('introducer', x))).join('')}${btn('__none', '未填', S.intro==='__none')}</div>`;
+  }
   if(k==='prod') return `<div class="pl-picks">${btn('', '全部方案', !S.product)}${DEAL_PRODUCT_OPTIONS.map(p=>btn(p, p, S.product===p, plOptColor('dealProduct', p))).join('')}</div>`;
   return sec('依哪一欄排序', PL_SORTS.map(([v,t])=>btn('k:'+v, t, S.sort.key===v)).join(''))
     + sec('順序', (S.sort.key==='date' ? ['desc','asc'] : ['asc','desc']).map(d=>btn('d:'+d, plDirLabel(S.sort.key, d), S.sort.dir===d)).join(''));
 }
+function plIntroPicker(cur, target){
+  const S = plS(), list = plIntroList(), c = plOptColor('introducer', 'x');
+  const pill = o => `<button type="button" class="pl-pill${o.length>6?' long':''}" data-pl-pick="${escAttr(o)}" data-pl-pt="${escAttr(target)}" data-pl-f="introducer" aria-pressed="${cur===o}" style="background:${c[0]};color:${c[1]};">${cur===o?'✓ ':''}${escHtml(o)}</button>`;
+  const extra = cur && !list.includes(cur) ? `<div class="pl-pickgrp">不在你的選單裡</div><div class="pl-picks">${pill(cur)}</div>` : '';
+  const mng = S.introMng ? `<div class="pl-intromng">${list.length ? list.map((o, i)=>`<div class="r"><span>${escHtml(o)}</span>
+      <button type="button" data-pl-intromv="${i}" data-d="-1" aria-label="往上" ${i ? '' : 'disabled'}>↑</button><button type="button" data-pl-intromv="${i}" data-d="1" aria-label="往下" ${i<list.length-1 ? '' : 'disabled'}>↓</button><button type="button" class="del" data-pl-introdel="${i}">刪除</button></div>`).join('')
+      : '<div class="pl-intronote">選單是空的</div>'}<div class="pl-intronote">從選單刪掉名字，已經填好的客人不會被改掉。</div></div>` : '';
+  return (list.length ? `<div class="pl-picks">${list.map(pill).join('')}</div>` : `<div class="pl-intronote">你的介紹人選單還是空的，在下面打名字加入。</div>`) + extra
+    + `<div class="pl-introadd"><input id="pl-intro-new" maxlength="20" placeholder="新增介紹人名字" autocomplete="off" aria-label="新增介紹人名字"/><button type="button" data-pl-introadd data-pl-pt="${escAttr(target)}">加入</button></div>`
+    + (cur ? `<button type="button" class="pl-pickclear" data-pl-pick="" data-pl-pt="${escAttr(target)}" data-pl-f="introducer">清除，改回未填</button>` : '')
+    + (list.length ? `<button type="button" class="pl-pickclear" data-pl-intromng>${S.introMng ? '完成編輯' : '編輯選單（排順序、刪除）'}</button>` : '') + mng;
+}
 function plPicker(f, cur, target){
+  if(f==='introducer') return plIntroPicker(cur, target);
   const grp = (g, arr)=>`${g?`<div class="pl-pickgrp">${g}</div>`:''}<div class="pl-picks">${arr.map(o=>{ const c = plOptColor(f, o);
     return `<button type="button" class="pl-pill${o.length>6?' long':''}" data-pl-pick="${escAttr(o)}" data-pl-pt="${escAttr(target)}" data-pl-f="${f}" aria-pressed="${cur===o}" style="background:${c[0]};color:${c[1]};">${cur===o?'✓ ':''}${escHtml(o)}</button>`; }).join('')}</div>`;
   return plOptGroups(f).map(([g, arr])=>grp(g, arr)).join('')
@@ -7254,7 +7295,7 @@ function plPopHTML(){
   const S = plS(); if(!S.pop) return '';
   const { id, f, fk } = S.pop;
   let title, body;
-  if(fk){ title = { month:'選月份', group:'篩選聯絡狀態', prod:'篩選方案', sort:'排序' }[fk]; body = plFilterPicker(fk); }
+  if(fk){ title = { month:'選月份', group:'篩選聯絡狀態', prod:'篩選方案', intro:'篩選介紹人', sort:'排序' }[fk]; body = plFilterPicker(fk); }
   else {
     const c = id==='__modal' ? (S.modal && S.modal.rec) : plMine().find(x=>x.id===id);
     if(!c){ S.pop = null; return ''; }
@@ -7288,7 +7329,10 @@ function plModalHTML(){
         <label class="pl-field"><span>日期 <em>*</em></span><input id="pl-fDate" type="date" value="${escAttr(r.date||'')}"/></label>
         <label class="pl-field"><span>客戶姓名 <em>*</em></span><input id="pl-fName" value="${escAttr(r.customer||'')}" autocomplete="off"/>${M.err?`<span class="pl-err">${escHtml(M.err)}</span>`:''}</label>
       </div>
-      <label class="pl-field"><span>電話</span><input id="pl-fPhone" inputmode="tel" value="${escAttr(r.phone||'')}" placeholder="0912-345-678"/></label>
+      <div class="pl-row2">
+        <label class="pl-field"><span>電話</span><input id="pl-fPhone" inputmode="tel" value="${escAttr(r.phone||'')}" placeholder="0912-345-678"/></label>
+        <div class="pl-field"><span>介紹人</span>${plPickBtn(r,'introducer','__modal')}</div>
+      </div>
       <div class="pl-row2">
         <div class="pl-field"><span>方案</span>${plPickBtn(r,'dealProduct','__modal')}</div>
         <div class="pl-field"><span>聯絡狀態</span>${plPickBtn(r,'contactStatus','__modal')}</div>
@@ -7374,10 +7418,10 @@ function plUpdate(id, patch){
   return updateDoc(doc(db,'personalProgress', id), full).catch(plFail);
 }
 function plOpenNew(base){
-  plS().modal = { key:uid(), edit:false, more:false, err:'', rec:{ date:todayStr(), customer:'', phone:'', source:'公司', lineId:'', dealProduct:'', contactStatus:'', transferTo:'', caseStatus:'', latestNote:'', caseRemark:'', wizardHatNote:'', ...(base||{}) } };
+  plS().modal = { key:uid(), edit:false, more:false, err:'', rec:{ date:todayStr(), customer:'', phone:'', introducer:'', source:'公司', lineId:'', dealProduct:'', contactStatus:'', transferTo:'', caseStatus:'', latestNote:'', caseRemark:'', wizardHatNote:'', ...(base||{}) } };
   plRender(); setTimeout(()=>{ const el = document.getElementById('pl-fName'); if(el) el.focus(); }, 0);
 }
-const PL_FORM_KEYS = ['date','customer','phone','source','lineId','dealProduct','contactStatus','transferTo','caseStatus','latestNote','caseRemark','wizardHatNote'];
+const PL_FORM_KEYS = ['date','customer','phone','introducer','source','lineId','dealProduct','contactStatus','transferTo','caseStatus','latestNote','caseRemark','wizardHatNote'];
 function plSaveModal(next){
   const S = plS(), M = S.modal; if(!M) return;
   plCaptureForm();
@@ -7430,7 +7474,26 @@ document.addEventListener('click', (e)=>{
   const t = e.target;
   if(!t.closest || !(t.closest('.pl-root') || t.closest('[data-pl-add]'))) return;
   const S = plS();
-  // 選項面板：方案、聯絡狀態、案件狀態
+  // 介紹人選單：加入（加進自己的選單並選取）、排順序、刪除
+  const ia = t.closest('[data-pl-introadd]');
+  if(ia){
+    const inp = document.getElementById('pl-intro-new'), v = ((inp && inp.value)||'').trim().replace(/\s+/g, ' ');
+    if(!v){ plToast('請先打介紹人的名字'); if(inp) inp.focus(); return; }
+    const list = plIntroList();
+    if(!list.includes(v)) plIntroSave([...list, v]);
+    const pt = ia.dataset.plPt; S.pop = null;
+    if(pt==='__modal'){ plCaptureForm(); if(S.modal) S.modal.rec.introducer = v; return plRender(); }
+    const c = plMine().find(x=>x.id===pt);
+    if(c && (c.introducer||'')!==v){ plUpdate(c.id, { introducer:v }); plToast(`${c.customer}：介紹人改為「${v}」${list.includes(v) ? '' : '，也加進你的選單了'}`); }
+    return plRender();
+  }
+  if(t.closest('[data-pl-intromng]')){ S.introMng = !S.introMng; return plRender(); }
+  const imv = t.closest('[data-pl-intromv]');
+  if(imv){ const l = plIntroList().slice(), i = Number(imv.dataset.plIntromv), j = i + Number(imv.dataset.d);
+    if(j>=0 && j<l.length){ [l[i], l[j]] = [l[j], l[i]]; plIntroSave(l); } return plRender(); }
+  const idl = t.closest('[data-pl-introdel]');
+  if(idl){ const l = plIntroList().slice(), nm = l.splice(Number(idl.dataset.plIntrodel), 1)[0]; plIntroSave(l); plToast(`已從選單刪掉「${nm}」`); return plRender(); }
+  // 選項面板：方案、聯絡狀態、案件狀態、介紹人
   const pk = t.closest('[data-pl-pick]');
   if(pk){
     const pt = pk.dataset.plPt, f = pk.dataset.plF, v = pk.dataset.plPick; S.pop = null;
@@ -7449,6 +7512,7 @@ document.addEventListener('click', (e)=>{
     S.limit = 20; S.limitNoc = 20; S.pop = null;
     if(k==='group'){ const [a, b] = v.split(':'); if(a==='g'){ S.group = b; S.status = ''; } else { S.group = 'all'; S.status = b; } }
     if(k==='prod') S.product = v;
+    if(k==='intro') S.intro = v;
     if(k==='month') S.quick = v==='m:'+plThisM() ? 'month' : v;
     if(k==='group' || k==='prod') S.stat = '';
     if(k==='sort'){
@@ -7460,6 +7524,7 @@ document.addEventListener('click', (e)=>{
     return plRender();
   }
   const opener = t.closest('[data-pl-pk], [data-pl-fk]');
+  if(opener) S.introMng = false;
   if(S.pop && !t.closest('#pl-pop') && !t.closest('.pl-overlay.sheet .pl-dialog')){
     const same = opener && (opener.dataset.plFk ? opener.dataset.plFk===S.pop.fk : opener.dataset.plPk===S.pop.id && opener.dataset.plF===S.pop.f);
     S.pop = null; plRender(); if(!opener || same) return;
@@ -7527,6 +7592,7 @@ function plSearchApply(el){
 document.addEventListener('keydown', (e)=>{
   if(!e.target.closest || !document.querySelector('.pl-root')) return;
   // 列表上的欄位按 Enter 就存（備註要換行用 Shift+Enter）
+  if(e.key==='Enter' && e.target.id==='pl-intro-new' && !e.isComposing){ e.preventDefault(); const b = document.querySelector('[data-pl-introadd]'); if(b) b.click(); return; }
   if(e.key==='Enter' && e.target.matches('.pl-root .pl-t') && !e.shiftKey && !e.isComposing){ e.preventDefault(); e.target.blur(); return; }
   if(e.key==='Escape'){
     const S = plS();
