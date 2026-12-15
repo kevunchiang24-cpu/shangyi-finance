@@ -1142,6 +1142,16 @@
     min-width:16px; height:16px; border-radius:8px; display:flex; align-items:center; justify-content:center; padding:0 4px;
     border:1.5px solid #fff;
   }
+  /* 2026-12-15 小工具：鈴鐺正下方，點了開新視窗（tools/）；通知面板打開時會蓋在它上面 */
+  #tools-btn{
+    position:fixed; top:64px; right:22px; z-index:149;
+    width:40px; height:40px; border-radius:50%; background:var(--white); color:var(--navy); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0;
+    box-shadow:0 2px 10px rgba(0,0,0,.12); transition:transform .15s ease, box-shadow .15s ease;
+  }
+  #tools-btn:hover{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(0,0,0,.16); }
+  #tools-btn:focus-visible{ outline:3px solid var(--navy); outline-offset:2px; }
+  #tools-btn svg{ width:19px; height:19px; }
   #notif-panel{
     position:fixed; top:64px; right:22px; z-index:150; width:320px; max-height:70vh; overflow-y:auto;
     background:var(--white); border:1px solid var(--border); border-radius:14px; box-shadow:0 8px 28px rgba(0,0,0,.18);
@@ -1159,6 +1169,8 @@
   #notif-bell-flyout.show{ opacity:1; transform:scale(1) translateY(0); pointer-events:auto; }
   @media (max-width:900px){
     #notif-bell{ top:8px; right:52px; width:34px; height:34px; font-size:16px; }
+    #tools-btn{ top:48px; right:52px; width:34px; height:34px; }
+    #tools-btn svg{ width:17px; height:17px; }
     #notif-panel{ top:52px; right:12px; left:12px; width:auto; }
     #notif-bell-flyout{ top:12px; right:92px; max-width:170px; font-size:11.5px; padding:8px 12px; }
   }
@@ -1942,7 +1954,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
-const APP_BUILD = '2026-12-07-01';
+const APP_BUILD = '2026-12-15-01';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB527mQtDRdH4BYW4WIB0lDOOqHUpff2Ws",
@@ -2617,9 +2629,30 @@ onAuthStateChanged(auth, async (user)=>{
   } else {
     unsubscribeAll();
     APP.user=null; APP.role=null; APP.users=[];
+    closeToolsOnLogout();
     renderRoot();
   }
 });
+
+/* ---- 小工具（2026-12-15）：鈴鐺下方按鈕 → 開新視窗 tools/（小工具總覽，之後新增工具改 tools/index.html 的 TOOLS 清單）---- */
+function openToolsWindow(){
+  const url = new URL('tools/?v=' + APP_BUILD, location.href).href;
+  const wide = window.innerWidth > 900;
+  const feat = wide ? `width=${Math.min(1280, screen.availWidth-80)},height=${Math.min(860, screen.availHeight-80)}` : '';
+  // 已經開著就叫到前面，不重新載入（不然裡面處理到一半的檔案會不見）
+  let w = null;
+  try{ w = window.open('', 'shangyi-tools', feat); }catch(e){}
+  if(!w){ fuToast('瀏覽器擋住了新視窗，請允許這個網站開啟彈出式視窗'); return; }
+  let fresh = true;
+  try{ fresh = w.location.href === 'about:blank'; }catch(e){}
+  if(fresh) w.location.href = url;
+  try{ w.focus(); }catch(e){}
+}
+function closeToolsOnLogout(){
+  document.getElementById('tools-btn')?.remove();
+  try{ const bc = new BroadcastChannel('shangyi-tools'); bc.postMessage('logout'); bc.close(); }catch(e){}
+  try{ localStorage.setItem('shangyi-tools-logout', String(Date.now())); }catch(e){}
+}
 
 /* ---------------- Root render ---------------- */
 function renderRoot(){
@@ -2648,6 +2681,13 @@ function renderRoot(){
     const panelWrap = document.createElement('div');
     panelWrap.innerHTML = `<div id="notif-panel"></div>`;
     document.body.appendChild(panelWrap.firstElementChild);
+  }
+  if(!document.getElementById('tools-btn')){
+    const tb = document.createElement('button');
+    tb.type = 'button'; tb.id = 'tools-btn'; tb.dataset.action = 'open-tools';
+    tb.title = '小工具'; tb.setAttribute('aria-label', '小工具');
+    tb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>';
+    document.body.appendChild(tb);
   }
   if(!APP._pushInitDone){
     APP._pushInitDone = true;
@@ -13031,6 +13071,7 @@ document.addEventListener('click', (e)=>{
     if(action==='open-stale-cases-modal'){ openStaleCasesModal(); return; }
     if(action==='goto-progress-from-modal'){ closeModal(); APP.view='progress'; render(); return; }
     if(action==='toggle-notif-panel'){ toggleNotifPanel(); return; }
+    if(action==='open-tools'){ openToolsWindow(); return; }
     if(action==='open-announcement-modal'){ openAnnouncementModal(); return; }
     if(action==='tx-tab'){ APP.txTab = el.dataset.tab; render(); return; }
     if(action==='open-tx-modal'){ openTransactionModal(null); return; }

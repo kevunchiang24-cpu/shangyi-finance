@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2F5FEA">
+<title>小工具・尚益資產</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+  /* 顏色、字體、側邊欄、卡片都照管理系統（index.html）的樣式 */
+  :root{
+    --navy:#2F5FEA; --navy-hover:#4A78F5; --cream:#F3F5FB; --white:#ffffff;
+    --ink:#1E2433; --muted:#8A93A6; --border:#E7EAF3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased}
+  #app{display:flex;min-height:100vh}
+
+  /* 左側藍色欄（同系統 #sidebar） */
+  #sidebar{width:230px;background:var(--navy);color:#fff;flex-shrink:0;display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 20px 8px;border-bottom:1px solid #4A78F5;margin-bottom:14px}
+  .brand-logo{width:34px;height:34px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;padding:3px;flex-shrink:0}
+  .brand-logo img{width:100%;height:100%;object-fit:contain}
+  .brand .t1{font-weight:800;font-size:14.5px;letter-spacing:-.01em}
+  .brand .t2{color:#DCE6FE;font-size:11.5px;margin-top:2px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:14px;color:#fff}
+  .nav-item.active{background:#fff;color:var(--navy);font-weight:700}
+  .nav-item svg{width:18px;height:18px;flex-shrink:0}
+  .sb-foot{margin-top:auto;padding-top:14px;border-top:1px solid #4A78F5}
+  .close-btn{width:100%;padding:8px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer;font:inherit;font-size:12.5px}
+  .close-btn:hover{background:rgba(255,255,255,.14)}
+
+  /* 手機上方藍色列（同系統 #mobile-topbar） */
+  #mobile-topbar{display:none}
+
+  #main{flex:1;padding:34px 40px;max-width:1400px;min-width:0}
+  .page-title{font-size:23px;font-weight:900;margin:0 0 4px;letter-spacing:-.01em}
+  .page-sub{color:var(--muted);font-size:13.5px;margin:0 0 22px}
+  .card{background:var(--white);border-radius:16px;padding:26px 22px;border:1px solid var(--border);box-shadow:0 1px 3px rgba(30,36,51,.04)}
+
+  /* 像手機桌面一樣排列的 App 圖示 */
+  .apps{display:grid;grid-template-columns:repeat(auto-fill,104px);gap:22px 12px;margin:0;padding:0;list-style:none}
+  .app{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:9px;width:104px;padding:6px 0;border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .app .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--navy),var(--navy-hover));box-shadow:0 6px 14px -6px rgba(47,95,234,.55),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .18s ease,box-shadow .18s ease}
+  .app .ic svg{width:36px;height:36px}
+  .app .nm{font-size:13.5px;font-weight:600;color:var(--ink);text-align:center;line-height:1.3}
+  .app:hover .ic{transform:translateY(-2px);box-shadow:0 10px 20px -8px rgba(47,95,234,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+  .app:active .ic{transform:scale(.93)}
+  .app:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+  .note{margin:16px 2px 0;color:var(--muted);font-size:12.5px}
+
+  @media (max-width:900px){
+    #app{flex-direction:column}
+    #sidebar{display:none}
+    #mobile-topbar{display:flex;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));position:sticky;top:0;z-index:60}
+    #mobile-topbar .mt-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
+    #mobile-topbar .brand-logo{width:26px;height:26px;border-radius:7px;padding:2px}
+    #mobile-topbar .close-btn{width:auto;padding:5px 12px;border-radius:99px}
+    #main{padding:18px 14px 40px}
+    .page-title{font-size:20px}
+    .card{padding:20px 6px}
+    .apps{grid-template-columns:repeat(4,1fr);gap:20px 0}
+    .app{width:100%}
+    .app .ic{width:58px;height:58px;border-radius:16px}
+    .app .ic svg{width:33px;height:33px}
+    .app .nm{font-size:12.5px}
+  }
+
+  #out{position:fixed;inset:0;z-index:99999;display:none;place-items:center;background:var(--cream);text-align:center;padding:24px}
+  #out.show{display:grid}
+  #out h2{margin:0 0 8px;font-size:20px;font-weight:800}
+  #out p{margin:0;color:var(--muted);font-size:14.5px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="mobile-topbar">
+    <div class="mt-brand"><div class="brand-logo"><img src="../icon-192.png" alt=""></div>財務管理系統</div>
+    <button type="button" class="close-btn" data-close>關閉</button>
+  </div>
+  <nav id="sidebar" aria-label="小工具">
+    <div class="brand">
+      <div class="brand-logo"><img src="../icon-192.png" alt="尚益資產"></div>
+      <div><div class="t1">財務管理系統</div><div class="t2">尚益資產 · 內部工具</div></div>
+    </div>
+    <div class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>
+      <span>小工具</span>
+    </div>
+    <div class="sb-foot"><button type="button" class="close-btn" data-close>關閉視窗</button></div>
+  </nav>
+  <main id="main">
+    <h1 class="page-title">小工具</h1>
+    <p class="page-sub">點一下圖示就能用，用完直接關掉這個視窗。</p>
+    <div class="card"><ul class="apps" id="list"></ul></div>
+    <p class="note">檔案都只在這台電腦上處理，不會上傳到系統。</p>
+  </main>
+</div>
+<div id="out" role="alert"><div><h2>已經登出</h2><p>小工具裡的檔案已清空，可以關掉這個視窗。</p></div></div>
+
+<script src="pdf/embed.js?v=2026-12-15-02"></script>
+<script>
+/* 小工具清單：之後新增工具，在這裡加一筆就好（照順序排在畫面上）
+ *   name  圖示下面的名稱（建議 6 個字以內）
+ *   icon  線條圖示（SVG 的內容，不要用 emoji）
+ *   open  點下去要做什麼：
+ *         嵌入型（像 PDF 工具箱）呼叫它自己的 open 函式；
+ *         單純網頁可以寫 () => location.href = '資料夾/'
+ */
+const TOOLS = [
+  {
+    name: 'PDF 工具箱',
+    icon: '<path d="M15 2.5H8a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V6.5z"/><path d="M15 2.5v4h4"/><rect x="2" y="11" width="15.5" height="7.6" rx="1.8" fill="#fff" stroke="none"/><text x="9.75" y="16.95" text-anchor="middle" font-size="5.7" font-weight="900" fill="#2F5FEA" stroke="none" font-family="Inter,Arial,sans-serif">PDF</text>',
+    open: () => openPdfTools(),
+  },
+];
+
+const list = document.getElementById('list');
+TOOLS.forEach(t => {
+  const li = document.createElement('li');
+  li.innerHTML = `<button type="button" class="app"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.icon}</svg></span><span class="nm"></span></button>`;
+  li.querySelector('.nm').textContent = t.name;
+  li.querySelector('button').onclick = t.open;
+  list.append(li);
+});
+
+/* 關閉視窗：還有沒下載的檔案就先提醒 */
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => {
+  if (window.pdfToolsHasUnsaved && pdfToolsHasUnsaved() && !confirm('PDF 工具箱裡還有檔案沒下載，確定要關閉嗎？')) return;
+  if (window.destroyPdfTools) destroyPdfTools();
+  window.close();
+});
+
+/* 系統登出時：清掉工具裡的檔案、關掉這個視窗（避免下一個人看到） */
+function onLogout(){
+  if (window.destroyPdfTools) destroyPdfTools();
+  document.getElementById('out').classList.add('show');
+  window.close();
+}
+try { new BroadcastChannel('shangyi-tools').onmessage = e => { if (e.data === 'logout') onLogout(); }; } catch (e) {}
+addEventListener('storage', e => { if (e.key === 'shangyi-tools-logout' && e.newValue) onLogout(); });
+</script>
+</body>
+</html>
