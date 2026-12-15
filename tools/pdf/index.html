@@ -137,7 +137,7 @@ svg path{transition:transform .4s var(--spring),rotate .5s var(--spring);transfo
 <header id="top"><button id="exit" class="soft" hidden>回到系統</button><button id="back" class="soft" hidden>上一步</button><h1>PDF 工具箱</h1><button id="undo" class="soft" hidden>復原</button></header>
 <main id="lab">
 <div id="hub"><div id="dock" role="group" aria-label="要做什麼" hidden></div><div id="well"><div id="ring"></div><div id="rear"><div id="swirl"><i></i><i></i><i></i></div></div><div id="docs"></div>
-<div id="pane"><button id="plus0" class="main" aria-label="選擇 PDF 檔案"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div id="num" aria-hidden="true" hidden></div><h2 id="say1" tabindex="-1"></h2><p id="say2" aria-live="polite"></p></div></div></div>
+<div id="pane"><button id="plus0" class="main" aria-label="選擇 PDF 或 JPG 檔案"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div id="num" aria-hidden="true" hidden></div><h2 id="say1" tabindex="-1"></h2><p id="say2" aria-live="polite"></p></div></div></div>
 <div id="steps" hidden><p id="tip" role="status"></p><button id="prev" class="soft">上一步</button><button id="redo" class="main">下載</button></div>
 <div id="under"><div id="btns"></div></div>
 </main>
@@ -572,7 +572,7 @@ function labDraw(){
   else if(fin&&has&&!busy){h=fin.head;p=fin.text;b=btn('more','再加','soft')+btn('fresh','清空','soft')}
   else if(busy)h='讀取中';
   else if(has){h=pages.length+' 頁';p=srcs.length>1?srcs.length+' 個檔案':bare(srcs[0].name);b=btn('more','再加','soft')+btn('fresh','清空','soft')}
-  else{h='把 PDF 放進來';p=msg||(touch?'點一下，選擇檔案':'拖到這裡，或點一下選檔案');b=btn('img','JPG 轉 PDF','soft')+btn('demo','用範例試試看','soft')}
+  else{h='放入 PDF 或 JPG';p=msg||(touch?'點一下，選擇檔案':'拖到這裡，或點一下選檔案')}
   if(over&&!busy){h='放這裡';p='或直接放到周圍的動作上';b=''}
   if(on)$('steps').append($('btns'));else $('under').append($('btns'));$('say2').title=has&&!fin&&srcs.length===1?srcs[0].name:'';words=[h,p];
   $('say1').textContent=h;$('say2').textContent=p;if($('btns').innerHTML!==b)$('btns').innerHTML=b;
