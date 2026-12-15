@@ -7,7 +7,7 @@
  * 畫面直接掛在 body 底下，不要移進系統會重畫的區塊，否則處理到一半的檔案會不見。
  */
 (() => {
-  const BUILD = '2026-12-15-03'; // 更新工具箱時改這個，使用者才會拿到新版
+  const BUILD = '2026-12-15-04'; // 更新工具箱時改這個，使用者才會拿到新版
   const BASE = new URL('./', document.currentScript.src).href;
   let layer = null;
   let backTo = null;
