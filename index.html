@@ -173,6 +173,45 @@
   .dp-note:focus{outline:none;border-color:#9FB4F5;background:#fff;}
   .dp-conv{height:46px;border-radius:12px;border:0;background:#C2410C;color:#fff;font-size:15.5px;font-weight:700;cursor:pointer;font-family:inherit;}
   .dp-conv:disabled{opacity:.6;}
+  /* 業務端分頁（2026-12-18） */
+  .dp-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:4px 0 14px;overflow-x:auto;scrollbar-width:none;}
+  .dp-tabs::-webkit-scrollbar{display:none;}
+  .dp-tab{flex:none;height:44px;padding:0 14px;border:0;background:none;font:inherit;font-size:15px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:7px;border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap;}
+  .dp-tab b{font-size:12px;font-weight:700;min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:#EEF1F7;color:var(--muted);display:inline-grid;place-items:center;font-variant-numeric:tabular-nums;}
+  .dp-tab.on{color:var(--navy);font-weight:700;border-bottom-color:var(--navy);}
+  .dp-tab.on b{background:var(--navy);color:#fff;}
+  .dp-tab.alert b{background:#FEE2E2;color:#B42318;} .dp-tab.on.alert b{background:#C2261C;color:#fff;}
+  .dp-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+  .dp-tools .dp-filters{margin:0;}
+  .dp-tools .dp-f{height:32px;padding:0 12px;font-size:13px;}
+  .dp-q{margin-left:auto;height:36px;width:220px;max-width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;background:#fff;color:var(--ink);}
+  .dp-q:focus{outline:none;border-color:#9FB4F5;}
+  .dp-memo{font-size:13.5px;line-height:1.5;color:#475467;background:#F7F8FB;border-radius:10px;padding:8px 12px;}
+  .dp-memo small{color:var(--muted);margin-right:6px;}
+  .dp-srct{font-size:12px;font-weight:600;color:#475467;background:#EEF1F7;border-radius:6px;padding:2px 8px;margin-left:8px;white-space:nowrap;vertical-align:middle;line-height:1.4;}
+  .dp-srct.co{color:#0F766E;background:#CCFBF1;}
+  #main:has(> .dp){min-width:0;} .dp{min-width:0;} .dp-tbl td[data-l="來源"]{white-space:normal;min-width:150px;max-width:240px;}
+  .dp-seg{display:inline-flex;background:#EEF1F7;border-radius:12px;padding:4px;gap:4px;margin:0 0 6px;}
+  .dp-seg button{height:38px;padding:0 16px;border:0;border-radius:9px;background:none;font:inherit;font-size:14.5px;color:#475467;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;}
+  .dp-seg button span{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .dp-seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(16,24,40,.12);}
+  .dp-seg i{font-style:normal;font-size:12px;font-weight:700;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:#C2261C;color:#fff;display:inline-grid;place-items:center;}
+  @media (max-width:900px){ .dp-seg{display:grid;grid-template-columns:1fr 1fr;width:100%;box-sizing:border-box;} .dp-seg.three{grid-template-columns:repeat(3,1fr);} .dp-seg button{padding:0 6px;} }
+  .dp-row .dp-rn2{font-size:12.5px;color:#475467;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  @media (max-width:900px){ .dp-q{margin-left:0;width:100%;order:-1;} .dp-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:visible;} .dp-tab{height:58px;padding:0 2px;font-size:14px;flex-direction:column;justify-content:center;gap:4px;} }
+  .dp-calls{display:grid;gap:6px;font-size:13px;}
+  .dp-calls ol{margin:0;padding:0;list-style:none;display:grid;gap:3px;}
+  .dp-calls li{display:flex;gap:8px;color:#475467;font-variant-numeric:tabular-nums;} .dp-calls li i{font-style:normal;color:var(--muted);min-width:44px;}
+  .dp-callh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .dp-callh small{color:var(--muted);font-size:12.5px;}
+  .dp-due{font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:#EEF1F7;color:#475467;white-space:nowrap;}
+  .dp-due.now{background:#FEE2E2;color:#B42318;}
+  .dp-miss{height:42px;border-radius:12px;border:1px solid var(--border);background:#fff;color:var(--ink);font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .dp-lead.due{border:1.5px solid #F3A29B;}
+  .dp-when{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 8px;}
+  .dp-when label{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:14px;}
+  .dp-when label:has(input:checked){border:1.5px solid var(--navy);background:#EEF2FE;color:var(--navy);font-weight:700;}
+  .dp-when input{accent-color:var(--navy);}
   .dp-list{padding:4px 16px;} .dp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;} .dp-row + .dp-row{border-top:1px solid var(--border);}
   .dp-row > div{display:grid;gap:2px;min-width:0;} .dp-row small{font-size:12px;}
   @media (max-width:900px){
@@ -1954,7 +1993,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
-const APP_BUILD = '2026-12-15-03';
+const APP_BUILD = '2026-12-18-01';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB527mQtDRdH4BYW4WIB0lDOOqHUpff2Ws",
@@ -4234,7 +4273,7 @@ function dpOnLeave(){
 }
 function dpNext(){ const r = dpRot(), leave = dpOnLeave(); for(let i = 1; i <= r.order.length; i++){ const n = r.order[(r.lastIndex + i) % r.order.length]; if(!r.paused.includes(n) && !leave.has(n)) return n; } return ''; }
 // 側邊欄數字：業務＝自己待聯繫；核心／行政＝全部待聯繫
-function dpNavCount(){ const me = isStaffSales() ? myStaffName() : null; return (APP.data.webLeads||[]).filter(l=>dpPending(l) && (!me || l.assignedStaff===me)).length; }
+function dpNavCount(){ const me = isStaffSales() ? myStaffName() : null; return (APP.data.webLeads||[]).filter(l=>(dpPending(l) || (me && dpDue(l))) && (!me || l.assignedStaff===me)).length; }
 const dpCan = () => isCore() || isStaffAny();
 function dpPillHTML(s){ return `<span class="dp-pill ${DP_PILL[s]||'mute'}">${escHtml(s||'')}</span>`; }
 function dpWaitHTML(l){
@@ -4251,7 +4290,8 @@ function dpCoreHTML(){
   const recent = all.filter(l=>dpPending(l) || Date.now() - dpMs(l.createdAt) < 45*864e5);
   const F = APP.dp.filter, inF = (l, f) => f==='全部' || (f==='待聯繫' ? dpPending(l) : dpGroup(l)===f);
   const filters = ['全部','待聯繫','超時','已聯繫','已轉案件','無效'];
-  const rows = recent.filter(l=>inF(l, F));
+  const CS = APP.dp.coreSrc || '全部', recentS = recent.filter(l=>CS==='全部' || dpKind(l)===CS);
+  const rows = recentS.filter(l=>inF(l, F));
   const today = all.filter(dpToday);
   const stat = (lab, n, cls) => `<div class="dp-stat"><small>${lab}</small><b class="${cls||''}">${n}</b></div>`;
   const now = new Date(), wd = '日一二三四五六'[now.getDay()];
@@ -4263,17 +4303,18 @@ function dpCoreHTML(){
       <td data-l="金額">${escHtml(l.amount||'')}</td>
       <td data-l="聯絡時間">${escHtml(l.contactTime||'')}${l.wantLine ? '<small class="mut">・希望用 LINE</small>' : ''}</td>
       <td data-l="LINE ID" class="mut">${escHtml(l.lineId||'—')}</td>
-      <td data-l="來源廣告" class="mut">${escHtml(dpSrc(l))}</td>
+      <td data-l="來源" class="mut">${dpIsImport(l) ? dpSrcTag(l).replace('class="dp-srct co"', 'class="dp-srct co" style="margin:0 6px 0 0"') + escHtml(dpSrc(l).replace(/^匯入名單\s*\d{1,2}\/\d{1,2}\s*/, '').replace(/^（(.*)）$/, '$1')) : escHtml(dpSrc(l))}</td>
       <td data-l="派給">${l.assignedStaff ? escHtml(l.assignedStaff) : '<span class="dp-w late">還沒派</span>'}</td>
-      <td data-l="狀態">${dpPillHTML(l.status)}</td>
+      <td data-l="狀態">${dpPillHTML(l.status)}${dpCalls(l).length ? `<small class="mut">沒接 ${dpCalls(l).filter(x=>x.r==='沒接').length} 次${l.nextCallAt && dpMs(l.nextCallAt) > Date.now() ? '・' + dpHM(dpMs(l.nextCallAt)) + ' 再打' : ''}</small>` : ''}</td>
       <td data-l="首次聯繫">${dpWaitHTML(l)}</td>
       <td class="act"><button type="button" class="btn ghost dp-sm" data-dp-reassign="${escAttr(l.id)}">${l.assignedStaff ? '改派' : '派給業務'}</button>${canDel ? `<button type="button" class="btn ghost dp-sm dp-red" data-dp-del="${escAttr(l.id)}">刪除</button>` : ''}</td></tr>`;
   return `<div class="dp">
     <div class="page-header"><div><h1 class="page-title">派單小幫手</h1><p class="page-sub">官網表單名單・今天 ${now.getMonth()+1}/${now.getDate()}（${wd}）・計時只算週一到週五 9:00–17:00</p></div></div>
     <div class="dp-stats">${stat('今日新名單', today.length)}${stat('待聯繫', all.filter(dpPending).length, 'amber')}${stat('超過 30 分鐘未聯繫', all.filter(dpLate).length, 'red')}${stat('今日已轉案件', today.filter(l=>l.status==='已轉案件').length, 'green')}</div>
     ${dpRotHTML()}
-    <div class="dp-filters">${filters.map(f=>`<button type="button" class="dp-f${F===f?' on':''}" data-dp-filter="${f}">${f}<span>${recent.filter(l=>inF(l, f)).length}</span></button>`).join('')}</div>
-    <div class="card dp-tblwrap">${rows.length ? `<table class="dp-tbl"><thead><tr><th>送出時間</th><th>客戶</th><th>手機</th><th>金額</th><th>聯絡時間</th><th>LINE ID</th><th>來源廣告</th><th>派給</th><th>狀態</th><th>首次聯繫</th><th></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`
+    <div class="dp-seg three">${['全部','廣告客人','公司名單'].map(k=>`<button type="button" class="${CS===k?'on':''}" data-dp-csrc="${k}">${k}<span>${(k==='全部' ? recent : recent.filter(l=>dpKind(l)===k)).length}</span></button>`).join('')}</div>
+    <div class="dp-filters">${filters.map(f=>`<button type="button" class="dp-f${F===f?' on':''}" data-dp-filter="${f}">${f}<span>${recentS.filter(l=>inF(l, f)).length}</span></button>`).join('')}</div>
+    <div class="card dp-tblwrap">${rows.length ? `<table class="dp-tbl"><thead><tr><th>送出時間</th><th>客戶</th><th>手機</th><th>金額</th><th>聯絡時間</th><th>LINE ID</th><th>來源</th><th>派給</th><th>狀態</th><th>首次聯繫</th><th></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`
       : `<div class="dp-empty">${(APP.data.webLeads||[]).length ? '這個分類目前沒有名單' : '還沒有官網表單名單。客人在官網送出表單後，會自動出現在這裡。'}</div>`}</div>
   </div>`;
 }
@@ -4307,33 +4348,91 @@ function dpOpenReassign(id){
   });
 }
 
-/* ---- 業務：派給我的名單 ---- */
+/* ---- 業務：派給我的名單（2026-12-18 改成分頁：待聯繫／聯繫中／客戶未回覆／已完成，可依來源篩選、搜尋） ---- */
+const DP_ME_TABS = ['待聯繫','聯繫中','客戶未回覆','已完成'];
+/* 撥打紀錄：callLog [{at, by, r:'沒接'}]、nextCallAt（約下次再打的時間，ISO；空字串＝沒約） */
+const dpCalls = l => Array.isArray(l.callLog) ? l.callLog : [];
+const dpDue = l => !!l.nextCallAt && dpMs(l.nextCallAt) <= Date.now() && !['已轉案件','無效名單','死不回'].includes(l.status);
+const DP_NEXT = [['30m','30 分鐘後'],['1h','1 小時後'],['2h','2 小時後'],['tmAM','明天 10:00'],['tmPM','明天 14:00'],['','先不約時間']];
+function dpNextAt(k){ const now = Date.now(), p = dpTw(now);
+  return k==='30m' ? now + 30*6e4 : k==='1h' ? now + 36e5 : k==='2h' ? now + 72e5 : k==='tmAM' ? dpAt(p.y, p.m, p.d + 1, 10) : k==='tmPM' ? dpAt(p.y, p.m, p.d + 1, 14) : 0; }
+function dpHM(ms){ const d = new Date(ms), t = new Date(), y = new Date(Date.now() + 864e5), hm = d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});
+  return d.toDateString()===t.toDateString() ? '今天 ' + hm : d.toDateString()===y.toDateString() ? '明天 ' + hm : `${d.getMonth()+1}/${d.getDate()} ${hm}`; }
+function dpOpenMissed(id){
+  const l = (APP.data.webLeads||[]).find(x=>x.id===id); if(!l) return;
+  const n = dpCalls(l).filter(c=>c.r==='沒接').length + 1;
+  openModal('沒接，記一次', `<div class="confirm-text" style="margin-bottom:10px;">${escHtml(l.name||'')}・這是第 ${n} 次沒接</div>
+    <div class="mut" style="font-size:13px;margin-bottom:6px;">什麼時候再打？</div>
+    <div class="dp-when">${DP_NEXT.map(([k, t], i)=>`<label><input type="radio" name="when" value="${k}" ${i===1?'checked':''}><span>${t}</span></label>`).join('')}</div>
+    <p class="mut" style="font-size:12.5px;margin:0;">時間到了，這筆會在「客戶未回覆」排到最上面並標「該打了」。</p>`, 'dp-missed-form', data=>{
+    const now = new Date().toISOString(), at = dpNextAt(data.when||''), upd = { callLog:[...dpCalls(l), { at:now, by:myStaffName(), r:'沒接' }], nextCallAt: at ? new Date(at).toISOString() : '' };
+    if(dpPending(l)){ upd.firstContactAt = now; upd.contactedBy = myStaffName(); }
+    if(dpPending(l) || l.status==='業務已回覆') upd.status = '客戶未回覆';
+    closeModal(); dpUpd(id, upd);
+  });
+}
+function dpCallsHTML(l){
+  const c = dpCalls(l), due = l.nextCallAt ? dpMs(l.nextCallAt) : 0;
+  if(!c.length && !due) return '';
+  const tag = due ? (due <= Date.now() ? '<span class="dp-due now">該打了</span>' : `<span class="dp-due">${dpHM(due)} 再打</span>`) : '';
+  return `<div class="dp-calls"><div class="dp-callh"><small>撥打紀錄${c.length ? `・沒接 ${c.filter(x=>x.r==='沒接').length} 次` : ''}</small>${tag}</div>
+    ${c.length ? `<ol>${c.slice(-5).map((x, i, a)=>`<li><i>第 ${c.length - a.length + i + 1} 次</i>${escHtml(dpHM(dpMs(x.at)))}・${escHtml(x.r||'')}</li>`).join('')}</ol>` : ''}</div>`;
+}
+function dpMeTab(l){ if(dpPending(l)) return '待聯繫'; if(l.status==='客戶未回覆') return '客戶未回覆'; if(['已轉案件','無效名單','死不回'].includes(l.status)) return '已完成'; return '聯繫中'; }
+const dpIsImport = l => !!l.importBatch || ((l.source && l.source.utm_source)==='import');
+const dpKind = l => dpIsImport(l) ? '公司名單' : '廣告客人';   // 公司名單＝核心匯入派給業務的；廣告客人＝官網表單（打廣告來的）
+function dpSrcTag(l){ if(!dpIsImport(l)) return '<span class="dp-srct">廣告客人</span>'; const m = ((l.source && l.source.utm_campaign)||'').match(/(\d{1,2}\/\d{1,2})/); return `<span class="dp-srct co">公司名單${m ? ' ' + m[1] : ''}</span>`; }
 function dpStaffHTML(){
-  const me = myStaffName(), mine = (APP.data.webLeads||[]).filter(l=>l.assignedStaff===me);
-  const pend = mine.filter(dpPending).sort((a,b)=>dpStart(a)-dpStart(b));
-  const open = mine.filter(l=>!dpPending(l) && ['業務已回覆','客戶未回覆'].includes(l.status)).sort((a,b)=>dpMs(b.createdAt)-dpMs(a.createdAt));
-  const done = mine.filter(l=>['已轉案件','無效名單','死不回'].includes(l.status) && Date.now() - dpMs(l.createdAt) < 30*864e5).sort((a,b)=>dpMs(b.createdAt)-dpMs(a.createdAt));
+  const me = myStaffName(), S = APP.dp;
+  { const a = document.activeElement; if(a && a.matches && a.matches('[data-dp-q]')){ const pos = a.selectionStart; // 重畫前搜尋框有游標 → 畫完放回去
+    queueMicrotask(()=>{ const n = document.querySelector('[data-dp-q]'); if(n && n!==document.activeElement){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(_){} } }); } }
+  const mine = (APP.data.webLeads||[]).filter(l=>l.assignedStaff===me && (dpMeTab(l)!=='已完成' || Date.now() - dpMs(l.createdAt) < 60*864e5));
+  const q = (S.meQ||'').trim(), qd = q.replace(/\D/g,''), hasImport = mine.some(dpIsImport), hasWeb = mine.some(l=>!dpIsImport(l));
+  const byQ = l => !q || (l.name||'').includes(q) || (qd.length >= 3 && (l.phone||'').replace(/\D/g,'').includes(qd));
+  const urgent = l => dpPending(l) || dpDue(l);
+  // 廣告客人、公司名單分開兩區：只有一種就直接顯示那種；兩種都有，預設先看有急事的（廣告優先）
+  let src = S.meSrc;
+  if(!(hasImport && hasWeb)) src = hasImport ? '公司名單' : '廣告客人';
+  else if(!['廣告客人','公司名單'].includes(src)) src = mine.some(l=>!dpIsImport(l) && urgent(l)) || !mine.some(l=>dpIsImport(l) && urgent(l)) ? '廣告客人' : '公司名單';
+  if(q && hasImport && hasWeb && !mine.some(l=>dpKind(l)===src && byQ(l)) && mine.some(byQ)) src = src==='廣告客人' ? '公司名單' : '廣告客人'; // 搜尋：這區沒有就換另一區
+  const pool = mine.filter(l=>dpKind(l)===src && byQ(l));
+  const cnt = t => pool.filter(l=>dpMeTab(l)===t).length;
+  let tab = S.meTab; if(!DP_ME_TABS.includes(tab)) tab = cnt('待聯繫') ? '待聯繫' : '聯繫中';
+  if(q && !cnt(tab)){ const hit = DP_ME_TABS.find(t=>cnt(t)); if(hit) tab = hit; } // 搜尋時目前分頁沒有，自動切到有結果的分頁
+  const nk = l => l.nextCallAt ? dpMs(l.nextCallAt) : 9e15;
+  const list = pool.filter(l=>dpMeTab(l)===tab).sort(tab==='待聯繫' ? (a,b)=>dpStart(a)-dpStart(b) : tab==='已完成' ? (a,b)=>dpMs(b._at||b.createdAt)-dpMs(a._at||a.createdAt) : (a,b)=>(nk(a)-nk(b)) || (dpMs(b._at||b.createdAt)-dpMs(a._at||a.createdAt)));
   const info = l => `<div class="dp-kv"><div><small>金額</small><b>${escHtml(l.amount||'')}</b></div><div><small>方便聯絡</small><b>${escHtml(l.contactTime||'')}${l.wantLine ? '・希望用 LINE' : ''}</b></div>
-      <div><small>LINE</small><b>${escHtml(l.lineId||'—')}</b></div><div><small>來源</small><span>${escHtml(dpSrc(l))}</span></div></div>`;
-  const tel = l => `<a class="dp-tel" href="tel:${escAttr(l.phone||'')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>${escHtml(dpPhone(l.phone))}</a>`;
+      ${dpIsImport(l) ? '' : `<div><small>LINE</small><b>${escHtml(l.lineId||'—')}</b></div><div><small>來源</small><span>${escHtml(dpSrc(l))}</span></div>`}</div>`;
+  const tel = l => `<a class="dp-tel" href="tel:${escAttr((l.phone||'').split(/[\s\/、,]+/)[0])}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>${escHtml(dpPhone(l.phone))}</a>`;
   const dup = l => l.isDuplicate ? '<span class="dp-dup">重複名單</span>' : '';
+  const memo = l => l.staffNote ? `<div class="dp-memo"><small>備註</small>${escHtml(l.staffNote)}</div>` : '';
   const pendCard = l => { const w = dpWait(l), future = dpStart(l) > Date.now(), late = !future && w >= DP_REMIND;
     const badge = future ? '<span class="dp-pill wait">上班後開始計時</span>' : late ? `<span class="dp-pill late">已超過 ${w} 分鐘</span>` : `<span class="dp-pill wait">新名單・剩 ${DP_REMIND - w} 分鐘</span>`;
-    return `<div class="card dp-lead hot${late?' late':''}"><div class="dp-lh">${badge}<small>${dpWhen(l.createdAt)}・官網表單</small></div>
-      <div class="dp-name">${escHtml(l.name||'')}${dup(l)}</div>${l.assignMethod==='duplicate' ? '<small class="mut">之前就是你的客人，系統自動派回給你</small>' : ''}${info(l)}
-      <div class="dp-acts">${tel(l)}<button type="button" class="dp-done" data-dp-contact="${escAttr(l.id)}">我已聯絡客人</button></div></div>`; };
-  const openCard = l => `<div class="card dp-lead"><div class="dp-lh">${dpPillHTML(l.status)}<small>${dpWhen(l.createdAt)}・${dpWaitHTML(l)}</small></div>
-      <div class="dp-name">${escHtml(l.name||'')}${dup(l)}</div>${info(l)}${tel(l)}
+    return `<div class="card dp-lead hot${late?' late':''}"><div class="dp-lh">${badge}<small>${dpWhen(l.createdAt)}</small></div>
+      <div class="dp-name">${escHtml(l.name||'')}${dpSrcTag(l)}${dup(l)}</div>${l.assignMethod==='duplicate' ? '<small class="mut">之前就是你的客人，系統自動派回給你</small>' : ''}${memo(l)}${info(l)}
+      <div class="dp-acts">${tel(l)}<button type="button" class="dp-done" data-dp-contact="${escAttr(l.id)}">我已聯絡客人</button></div>
+      <button type="button" class="dp-miss" data-dp-miss="${escAttr(l.id)}">沒接，晚點再打</button></div>`; };
+  const openCard = l => `<div class="card dp-lead${dpDue(l) ? ' due' : ''}"><div class="dp-lh">${dpPillHTML(l.status)}<small>${dpWhen(l.createdAt)}</small></div>
+      <div class="dp-name">${escHtml(l.name||'')}${dpSrcTag(l)}${dup(l)}</div>${info(l)}${dpCallsHTML(l)}
+      <div class="dp-acts">${tel(l)}<button type="button" class="dp-miss" data-dp-miss="${escAttr(l.id)}">又沒接，記一次</button></div>
       <div><small class="mut">目前狀況</small><div class="dp-st">${DP_STATUSES.map(s=>`<button type="button" class="dp-f${l.status===s?' on':''}" data-dp-status="${escAttr(l.id)}" data-s="${escAttr(s)}">${s}</button>`).join('')}</div></div>
       <textarea class="dp-note" data-dp-note="${escAttr(l.id)}" rows="2" placeholder="備註（例如：下午再打一次）">${escHtml(l.staffNote||'')}</textarea>
       <button type="button" class="dp-conv" data-dp-convert="${escAttr(l.id)}">客人有意願，加到我的客人紀錄</button></div>`;
-  const doneRow = l => `<div class="dp-row"><div><b>${escHtml(l.name||'')}</b>${dup(l)}<small class="mut">${dpWhen(l.createdAt)}・${escHtml(l.amount||'')}</small></div>${l.status==='已轉案件' ? `<span class="dp-pill done">${/^pl_/.test(l.convertedCaseId||'') ? '已加到我的客人紀錄' : '已轉案件'}</span>` : dpPillHTML(l.status)}</div>`;
+  const doneRow = l => `<div class="dp-row"><div><b>${escHtml(l.name||'')}${dup(l)}${dpSrcTag(l)}</b><small class="mut">${dpWhen(l.createdAt)}${l.amount && l.amount!=='未填' ? '・' + escHtml(l.amount) : ''}${dpCalls(l).length ? `・沒接 ${dpCalls(l).filter(x=>x.r==='沒接').length} 次` : ''}</small>${l.staffNote ? `<span class="dp-rn2">${escHtml(l.staffNote)}</span>` : ''}</div>
+      <span style="display:flex;gap:8px;align-items:center;flex:none;">${l.status==='已轉案件' ? `<span class="dp-pill done">${/^pl_/.test(l.convertedCaseId||'') ? '已加到我的客人紀錄' : '已轉案件'}</span>` : `${dpPillHTML(l.status)}<button type="button" class="btn ghost dp-sm" data-dp-status="${escAttr(l.id)}" data-s="客戶未回覆">再聯繫</button>`}</span></div>`;
+  const emptyTxt = q ? '沒有符合的名單' : { '待聯繫':'目前沒有待聯繫的名單', '聯繫中':'目前沒有聯繫中的名單', '客戶未回覆':'沒有等客人回覆的名單', '已完成':'最近 60 天沒有完成的名單' }[tab];
+  const body = !list.length ? `<div class="card dp-empty">${emptyTxt}</div>`
+    : tab==='已完成' ? `<div class="card dp-list">${list.map(doneRow).join('')}</div>`
+    : `<div class="dp-grid">${list.map(tab==='待聯繫' ? pendCard : openCard).join('')}</div>`;
+  const segN = k => { const a = mine.filter(l=>dpKind(l)===k), u = a.filter(urgent).length; return `<span>${a.length}</span>${u ? `<i title="${u} 筆要先處理">${u}</i>` : ''}`; };
+  const seg = hasImport && hasWeb ? `<div class="dp-seg" role="tablist">${['廣告客人','公司名單'].map(k=>`<button type="button" role="tab" class="${src===k?'on':''}" data-dp-src="${k}" aria-selected="${src===k}">${k}${segN(k)}</button>`).join('')}</div>` : '';
   return `<div class="dp dp-me">
-    <div class="page-header"><div><h1 class="page-title">派單小幫手</h1><p class="page-sub">派給你的官網表單名單・新名單請在 30 分鐘內聯繫（只算上班時間）</p></div></div>
+    <div class="page-header"><div><h1 class="page-title">派單小幫手</h1><p class="page-sub">廣告客人＝官網表單進來的，請在 30 分鐘內聯繫（只算上班時間）；公司名單＝公司派給你的名單</p></div></div>
     ${!me ? '<div class="card dp-empty">你的帳號還沒設定業務名字，請核心到帳號管理設定。</div>' : ''}
-    <h3 class="dp-sec">待聯繫 <span>${pend.length}</span></h3>${pend.length ? `<div class="dp-grid">${pend.map(pendCard).join('')}</div>` : '<div class="card dp-empty sm">目前沒有待聯繫的名單</div>'}
-    ${open.length ? `<h3 class="dp-sec">聯繫中 <span>${open.length}</span></h3><div class="dp-grid">${open.map(openCard).join('')}</div>` : ''}
-    ${done.length ? `<h3 class="dp-sec">最近完成 <span>${done.length}</span></h3><div class="card dp-list">${done.map(doneRow).join('')}</div>` : ''}
+    ${seg}
+    <div class="dp-tabs" role="tablist">${DP_ME_TABS.map(t=>{ const n = cnt(t), alert = t==='待聯繫' ? pool.some(dpLate) : t!=='已完成' && pool.some(l=>dpMeTab(l)===t && dpDue(l)); return `<button type="button" role="tab" class="dp-tab${t===tab?' on':''}${alert?' alert':''}" data-dp-tab="${t}" aria-selected="${t===tab}">${t}<b>${n}</b></button>`; }).join('')}</div>
+    <div class="dp-tools"><input class="dp-q" type="search" data-dp-q placeholder="搜尋姓名或電話" value="${escAttr(q)}" autocomplete="off"></div>
+    ${body}
   </div>`;
 }
 const dpUpd = (id, data) => updateDoc(doc(db,'webLeads', id), stamp(data)).catch(err=>alert('儲存失敗，請檢查網路後再試一次：' + (err && err.message || err)));
@@ -4354,6 +4453,9 @@ async function dpConvert(id, btn){
 document.addEventListener('click', e=>{
   const t = e.target; if(!t.closest || APP.view!=='dispatch') return;
   const f = t.closest('[data-dp-filter]'); if(f){ APP.dp.filter = f.dataset.dpFilter; render(); return; }
+  const cs = t.closest('[data-dp-csrc]'); if(cs){ APP.dp.coreSrc = cs.dataset.dpCsrc; render(); return; }
+  const tb = t.closest('[data-dp-tab]'); if(tb){ APP.dp.meTab = tb.dataset.dpTab; render(); return; }
+  const sc = t.closest('[data-dp-src]'); if(sc){ APP.dp.meSrc = sc.dataset.dpSrc; APP.dp.meTab = null; render(); return; }
   if(t.closest('[data-dp-rotedit]')){ APP.dp.editRot = !APP.dp.editRot; render(); return; }
   const r = dpRot();
   const mv = t.closest('[data-dp-mv]'); if(mv){ const [i, d] = mv.dataset.dpMv.split(':').map(Number), o = r.order.slice(), j = i + d; if(j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; dpSaveRot(o, r.paused); return; }
@@ -4365,11 +4467,22 @@ document.addEventListener('click', e=>{
     openConfirm(`確定要刪除「${l.name||''}」這筆名單嗎？刪除後無法復原。${l.convertedCaseId ? '（已轉成的案件不會被刪掉）' : ''}`, ()=>deleteDoc(doc(db,'webLeads', id)).catch(err=>alert('刪除失敗：' + (err && err.message || err))));
     return; }
   const ct = t.closest('[data-dp-contact]'); if(ct){ ct.disabled = true; dpUpd(ct.dataset.dpContact, { firstContactAt:new Date().toISOString(), contactedBy:myStaffName(), status:'業務已回覆' }); return; }
-  const st = t.closest('[data-dp-status]'); if(st){ dpUpd(st.dataset.dpStatus, { status:st.dataset.s }); return; }
+  const st = t.closest('[data-dp-status]'); if(st){ const l = (APP.data.webLeads||[]).find(x=>x.id===st.dataset.dpStatus); dpUpd(st.dataset.dpStatus, { status:st.dataset.s, ...(l && l.nextCallAt && st.dataset.s!=='客戶未回覆' ? { nextCallAt:'' } : {}) }); return; }
   const cv = t.closest('[data-dp-convert]'); if(cv){ dpConvert(cv.dataset.dpConvert, cv); return; }
+  const ms = t.closest('[data-dp-miss]'); if(ms){ dpOpenMissed(ms.dataset.dpMiss); return; }
 });
 // 備註：離開欄位才存；打字時不重畫
-const dpShouldDefer = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('[data-dp-note]')); };
+const dpShouldDefer = () => { const a = document.activeElement; return !!(a && a.matches && (a.matches('[data-dp-note]') || (APP.dp.composing && a.matches('[data-dp-q]')))); };
+// 搜尋：打字就篩選；注音／拼音選字中先不重畫（選完字才篩）。重畫後游標放回搜尋框（dpStaffHTML 裡處理）
+document.addEventListener('compositionstart', e=>{ if(e.target.matches && e.target.matches('[data-dp-q]')) APP.dp.composing = true; });
+document.addEventListener('compositionend', e=>{
+  const t = e.target; if(!t.matches || !t.matches('[data-dp-q]')) return;
+  APP.dp.composing = false; if(APP.view==='dispatch'){ APP.dp.meQ = t.value; render(); }
+});
+document.addEventListener('input', e=>{
+  const t = e.target; if(!t.matches || !t.matches('[data-dp-q]') || APP.view!=='dispatch' || e.isComposing || APP.dp.composing) return;
+  APP.dp.meQ = t.value; render();
+});
 document.addEventListener('focusout', e=>{
   const t = e.target; if(!t.matches || !t.matches('[data-dp-note]')) return;
   const l = (APP.data.webLeads||[]).find(x=>x.id===t.dataset.dpNote);
@@ -14288,7 +14401,7 @@ document.addEventListener('submit', (e)=>{
     renderRoot();
     return;
   }
-  if(['asset-form','category-form','subcategory-form','employee-form','collab-form','history-form','vendor-form','case-option-form','adspend-form','adloss-form','xjname-form','export-year-form','personal-log-form','attendance-form','calendar-form','progress-ad-form','progress-channel-form','customer-detail-form','social-account-form','personal-account-form','fanpage-form','roster-form','spare-email-form','mark-followup-form','upload-cert-form','edit-attendance-form','dp-reassign-form'].includes(e.target.id)){
+  if(['asset-form','category-form','subcategory-form','employee-form','collab-form','history-form','vendor-form','case-option-form','adspend-form','adloss-form','xjname-form','export-year-form','personal-log-form','attendance-form','calendar-form','progress-ad-form','progress-channel-form','customer-detail-form','social-account-form','personal-account-form','fanpage-form','roster-form','spare-email-form','mark-followup-form','upload-cert-form','edit-attendance-form','dp-reassign-form','dp-missed-form'].includes(e.target.id)){
     e.preventDefault();
     try{
       const fd = new FormData(e.target);
