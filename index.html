@@ -1993,7 +1993,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
-const APP_BUILD = '2026-12-18-01';
+const APP_BUILD = '2026-12-19-01';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB527mQtDRdH4BYW4WIB0lDOOqHUpff2Ws",
@@ -4222,7 +4222,7 @@ function render(){
   else if(APP.view==='customerFollowupPersonal' && (isCore() || isStaffAny())) main.innerHTML = customerFollowupPersonalView();
   else if(APP.view==='xiaojiangInbox'){ APP.view = isCore() ? ((APP.users.find(u=>u.id===APP.user.uid)||{}).isXiaojiang ? 'xiaojiangDashboard' : 'dashboard') : 'personalDashboard'; render(); return; } // 霍格華茲信箱 2026-11-03 拿掉，舊連結（推播、通知）導回首頁
   else if(APP.view==='chatRoom' && (isCore() || isStaffAny())) chatRender(main);
-  else if(APP.view==='dispatch' && dpCan()) main.innerHTML = isStaffSales() ? dpStaffHTML() : dpCoreHTML();
+  else if(APP.view==='dispatch' && dpCan()) main.innerHTML = isStaffSales() || dpAdmView()==='mine' ? dpStaffHTML() : dpCoreHTML();
   else if(APP.view==='progress') main.innerHTML = progressHTML();
   else if(APP.view==='personalLog' && roomOk) main.innerHTML = personalLogPageHTML();
   else if(APP.view==='attendance' && roomOk) main.innerHTML = attendancePageHTML();
@@ -4265,7 +4265,16 @@ function dpWhen(v){ const ms = dpMs(v); if(!ms) return '剛剛'; const d = new D
   return d.toDateString()===new Date().toDateString() ? '今天 ' + hm : `${d.getMonth()+1}/${d.getDate()} ${hm}`; }
 const dpToday = l => new Date(dpMs(l.createdAt) || Date.now()).toDateString()===new Date().toDateString();
 const dpRot = () => { const r = APP.data.webLeadRotation || {}; return { order: Array.isArray(r.order) ? r.order : [], paused: Array.isArray(r.paused) ? r.paused : [], lastIndex: typeof r.lastIndex==='number' ? r.lastIndex : -1, lastAssigned: r.lastAssigned || '' }; };
-const dpSalesNames = () => [...new Set(APP.users.filter(u=>u.role==='staffSales' && u.staffName).map(u=>u.staffName))];
+const dpSalesNames = () => [...new Set(['staffSales','staffAdmin'].flatMap(r=>APP.users.filter(u=>u.role===r && u.staffName).map(u=>u.staffName)))]; // 2026-12-19 行政也可以加入輪派、接改派（業務排前面）
+const dpAdmTag = n => APP.users.some(u=>u.staffName===n && u.role==='staffAdmin') && !APP.users.some(u=>u.staffName===n && u.role==='staffSales') ? '（行政）' : '';
+/* 行政有加入輪派（或手上有名單）：上方可切「我的名單」（跟業務同一個畫面）／「全部名單」（總表） */
+function dpAdmMine(){ const me = myStaffName(); return isStaffAdmin() && !!me && (dpRot().order.includes(me) || (APP.data.webLeads||[]).some(l=>l.assignedStaff===me)); }
+const dpAdmView = () => dpAdmMine() && APP.dp.admView!=='all' ? 'mine' : 'all';
+function dpAdmSeg(){
+  if(!dpAdmMine()) return '';
+  const me = myStaffName(), u = (APP.data.webLeads||[]).filter(l=>l.assignedStaff===me && (dpPending(l) || dpDue(l))).length, v = dpAdmView();
+  return `<div><div class="dp-seg" role="tablist" style="margin-bottom:14px;"><button type="button" role="tab" class="${v==='mine'?'on':''}" data-dp-adm="mine" aria-selected="${v==='mine'}">我的名單${u ? `<i title="${u} 筆要先處理">${u}</i>` : ''}</button><button type="button" role="tab" class="${v==='all'?'on':''}" data-dp-adm="all" aria-selected="${v==='all'}">全部名單</button></div></div>`;
+}
 function dpOnLeave(){
   const now = Date.now(), p = dpTw(now), today = `${p.y}-${String(p.m+1).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`, hm = `${String(p.h).padStart(2,'0')}:${String(p.min).padStart(2,'0')}`, out = new Set();
   (APP.data.attendance||[]).forEach(a=>{ if(a.date!==today || !a.staffName) return; const hourly = a.startTime && a.endTime && a.hours!=null; if(!hourly || (hm >= a.startTime && hm < a.endTime)) out.add(a.staffName); });
@@ -4310,6 +4319,7 @@ function dpCoreHTML(){
       <td class="act"><button type="button" class="btn ghost dp-sm" data-dp-reassign="${escAttr(l.id)}">${l.assignedStaff ? '改派' : '派給業務'}</button>${canDel ? `<button type="button" class="btn ghost dp-sm dp-red" data-dp-del="${escAttr(l.id)}">刪除</button>` : ''}</td></tr>`;
   return `<div class="dp">
     <div class="page-header"><div><h1 class="page-title">派單小幫手</h1><p class="page-sub">官網表單名單・今天 ${now.getMonth()+1}/${now.getDate()}（${wd}）・計時只算週一到週五 9:00–17:00</p></div></div>
+    ${dpAdmSeg()}
     <div class="dp-stats">${stat('今日新名單', today.length)}${stat('待聯繫', all.filter(dpPending).length, 'amber')}${stat('超過 30 分鐘未聯繫', all.filter(dpLate).length, 'red')}${stat('今日已轉案件', today.filter(l=>l.status==='已轉案件').length, 'green')}</div>
     ${dpRotHTML()}
     <div class="dp-seg three">${['全部','廣告客人','公司名單'].map(k=>`<button type="button" class="${CS===k?'on':''}" data-dp-csrc="${k}">${k}<span>${(k==='全部' ? recent : recent.filter(l=>dpKind(l)===k)).length}</span></button>`).join('')}</div>
@@ -4328,7 +4338,7 @@ function dpRotHTML(){
   return `<div class="card dp-rot">${head}<div class="dp-rlist">${r.order.map((n, i)=>`<div class="dp-rrow"><span class="dp-rn">${i+1}</span><b>${escHtml(n)}</b>${leave.has(n) ? '<small class="mut">今天請假</small>' : ''}
       <span class="dp-ract"><button type="button" class="dp-ib" data-dp-mv="${i}:-1" ${i===0?'disabled':''} aria-label="往前">↑</button><button type="button" class="dp-ib" data-dp-mv="${i}:1" ${i===r.order.length-1?'disabled':''} aria-label="往後">↓</button>
       <button type="button" class="btn ghost dp-sm" data-dp-pause="${escAttr(n)}">${r.paused.includes(n) ? '恢復' : '暫停'}</button><button type="button" class="btn ghost dp-sm dp-red" data-dp-rm="${escAttr(n)}">移除</button></span></div>`).join('') || '<div class="dp-empty sm">還沒有業務</div>'}</div>
-    ${others.length ? `<div class="dp-add"><small>加入：</small>${others.map(n=>`<button type="button" class="btn ghost dp-sm" data-dp-add="${escAttr(n)}">＋ ${escHtml(n)}</button>`).join('')}</div>` : ''}</div>`;
+    ${others.length ? `<div class="dp-add"><small>加入：</small>${others.map(n=>`<button type="button" class="btn ghost dp-sm" data-dp-add="${escAttr(n)}">＋ ${escHtml(n)}${dpAdmTag(n)}</button>`).join('')}</div>` : ''}</div>`;
 }
 function dpSaveRot(order, paused){
   const r = dpRot(), li = r.lastAssigned ? order.indexOf(r.lastAssigned) : -1;
@@ -4338,7 +4348,7 @@ function dpOpenReassign(id){
   const l = (APP.data.webLeads||[]).find(x=>x.id===id); if(!l) return;
   const names = dpSalesNames(), leave = dpOnLeave();
   openModal(l.assignedStaff ? '改派名單' : '派給業務', `<div class="confirm-text" style="margin-bottom:10px;">${escHtml(l.name||'')}・${escHtml(l.amount||'')}${l.assignedStaff ? `，目前派給 ${escHtml(l.assignedStaff)}` : ''}</div>
-    <label class="field"><span>派給</span><select name="staff" required><option value="">選一位業務</option>${names.filter(n=>n!==l.assignedStaff).map(n=>`<option value="${escAttr(n)}">${escHtml(n)}${leave.has(n) ? '（今天請假）' : ''}</option>`).join('')}</select></label>
+    <label class="field"><span>派給</span><select name="staff" required><option value="">選一位業務</option>${names.filter(n=>n!==l.assignedStaff).map(n=>`<option value="${escAttr(n)}">${escHtml(n)}${dpAdmTag(n)}${leave.has(n) ? '（今天請假）' : ''}</option>`).join('')}</select></label>
     <p class="mut" style="font-size:12.5px;margin:6px 0 0;">新的業務會收到通知，30 分鐘的計時重新開始。</p>`, 'dp-reassign-form', data=>{
     if(!data.staff) return;
     const now = Date.now();
@@ -4428,6 +4438,7 @@ function dpStaffHTML(){
   const seg = hasImport && hasWeb ? `<div class="dp-seg" role="tablist">${['廣告客人','公司名單'].map(k=>`<button type="button" role="tab" class="${src===k?'on':''}" data-dp-src="${k}" aria-selected="${src===k}">${k}${segN(k)}</button>`).join('')}</div>` : '';
   return `<div class="dp dp-me">
     <div class="page-header"><div><h1 class="page-title">派單小幫手</h1><p class="page-sub">廣告客人＝官網表單進來的，請在 30 分鐘內聯繫（只算上班時間）；公司名單＝公司派給你的名單</p></div></div>
+    ${dpAdmSeg()}
     ${!me ? '<div class="card dp-empty">你的帳號還沒設定業務名字，請核心到帳號管理設定。</div>' : ''}
     ${seg}
     <div class="dp-tabs" role="tablist">${DP_ME_TABS.map(t=>{ const n = cnt(t), alert = t==='待聯繫' ? pool.some(dpLate) : t!=='已完成' && pool.some(l=>dpMeTab(l)===t && dpDue(l)); return `<button type="button" role="tab" class="dp-tab${t===tab?' on':''}${alert?' alert':''}" data-dp-tab="${t}" aria-selected="${t===tab}">${t}<b>${n}</b></button>`; }).join('')}</div>
@@ -4453,6 +4464,7 @@ async function dpConvert(id, btn){
 document.addEventListener('click', e=>{
   const t = e.target; if(!t.closest || APP.view!=='dispatch') return;
   const f = t.closest('[data-dp-filter]'); if(f){ APP.dp.filter = f.dataset.dpFilter; render(); return; }
+  const av = t.closest('[data-dp-adm]'); if(av){ APP.dp.admView = av.dataset.dpAdm; render(); return; }
   const cs = t.closest('[data-dp-csrc]'); if(cs){ APP.dp.coreSrc = cs.dataset.dpCsrc; render(); return; }
   const tb = t.closest('[data-dp-tab]'); if(tb){ APP.dp.meTab = tb.dataset.dpTab; render(); return; }
   const sc = t.closest('[data-dp-src]'); if(sc){ APP.dp.meSrc = sc.dataset.dpSrc; APP.dp.meTab = null; render(); return; }
