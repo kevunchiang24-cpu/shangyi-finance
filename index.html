@@ -16,6 +16,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="尚益財務" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- 聖誕裝飾（2026-12-21 上線，12/26 起自動不顯示；節後刪掉這一行和 xmas.v1.js 即可） -->
+<script src="./xmas.v1.js" defer></script>
 <style>
   :root{
     --navy:#2F5FEA; --navy-hover:#4A78F5; --cream:#F3F5FB; --white:#ffffff;
@@ -1993,7 +1995,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
-const APP_BUILD = '2026-12-19-01';
+const APP_BUILD = '2026-12-21-01';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB527mQtDRdH4BYW4WIB0lDOOqHUpff2Ws",
