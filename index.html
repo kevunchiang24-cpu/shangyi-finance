@@ -1425,6 +1425,12 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23596277' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;}
   .pl-inl.pr{border-radius:8px;font-weight:500;}
   .pl-inl.cs{border-radius:8px;font-weight:500;}
+  /* 方案複選：一個方案一個色塊 */
+  .pl-inl.pr.multi{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;white-space:normal;background-color:transparent;padding:0 20px 0 0;}
+  .pl-mtag{display:inline-block;border-radius:8px;padding:5px 9px;font-size:12.5px;font-weight:500;line-height:1.3;}
+  .pl-mtags{display:flex;flex-wrap:wrap;gap:4px;}
+  .pl-field .pl-inl.pr.multi{border-color:var(--pl-line);padding:5px 26px 5px 8px;}
+  .pl-mphint{font-size:12px;color:var(--pl-muted);}
   .pl-inl.it{border-radius:8px;font-weight:600;}
   /* 介紹人（2026-12-04）：每個業務自己的選單 */
   .pl-card .line3{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--pl-muted);} .pl-card .line3 .pl-inl{min-height:30px;max-width:70%;}
@@ -2004,7 +2010,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
-const APP_BUILD = '2026-12-22-01';
+const APP_BUILD = '2026-12-22-02';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB527mQtDRdH4BYW4WIB0lDOOqHUpff2Ws",
@@ -3123,6 +3129,20 @@ const OPTION_COLOR_PALETTE = [
   {bg:'#E0E7FF', text:'#4338CA'}, {bg:'#F3E8FF', text:'#7E22CE'}, {bg:'#D1FAE5', text:'#047857'},
   {bg:'#FEE2E2', text:'#B91C1C'}, {bg:'#E2E8F0', text:'#334155'},
 ];
+/* 方案可複選（2026-12-22）：多個方案存成一個字串，用「／」隔開（例：瑪吉／和潤）；只選一個時跟以前一樣。
+   不用「、」是因為選項裡就有「二線、商品」 */
+const MP_SEP = '／', MP_NONE = '無方案';
+const mpList = (v, opts) => !v ? [] : (opts||[]).includes(v) ? [v] : String(v).split(MP_SEP).map(x=>x.trim()).filter(Boolean);
+const mpHas = (v, p) => v===p || (!!v && String(v).split(MP_SEP).includes(p));
+function mpToggle(v, o, opts){
+  let a = mpList(v, opts);
+  a = a.includes(o) ? a.filter(x=>x!==o) : o===MP_NONE ? [o] : [...a.filter(x=>x!==MP_NONE), o];
+  const ix = x => { const i = opts.indexOf(x); return i<0 ? 999 : i; };
+  return a.sort((x, y)=>ix(x)-ix(y)).join(MP_SEP);
+}
+const mpSwap = (v, from, to) => [...new Set(String(v).split(MP_SEP).map(x=>x===from ? to : x))].join(MP_SEP);
+const mpTags = (arr, col) => arr.map(x=>{ const c = col(x); return `<span class="pl-mtag" style="background:${c[0]};color:${c[1]};">${escHtml(x)}</span>`; }).join('');
+const mpHint = '<div class="pl-mphint">可以選好幾個，點一下就存；再點一次取消</div>';
 function colorForOption(value, category){
   if(!value) return {bg:'#F1F2F6', text:'#6B7280'};
   if(category && APP.data.optionColors && APP.data.optionColors[category] && APP.data.optionColors[category][value]){
@@ -3135,6 +3155,8 @@ function colorForOption(value, category){
 }
 function optionBadgeHtml(value, placeholder, category){
   if(!value) return `<span style="color:var(--muted);">${placeholder||'—'}</span>`;
+  const many = category==='plan' ? mpList(value, (APP.data.caseSettings||{}).planOptions) : [value];
+  if(many.length>1) return many.map(x=>optionBadgeHtml(x, placeholder, category)).join(' ');
   const c = colorForOption(value, category);
   return `<span class="badge" style="background:${c.bg};color:${c.text};">${escHtml(value)}</span>`;
 }
@@ -5520,11 +5542,11 @@ function myProgressView(){
 function customerFollowupListHtml(followups, showStaffColumn, idPrefix){
   const canEditPayment = isCore() || isStaffAdmin();
   const tf = ensureFollowupFilter(idPrefix);
-  const planList = Array.from(new Set(followups.map(f=>f.plan).filter(Boolean))).sort();
+  const planList = Array.from(new Set(followups.flatMap(f=>mpList(f.plan, (APP.data.caseSettings||{}).planOptions)))).sort();
   const referrerList = Array.from(new Set(followups.map(f=>f.referrer).filter(Boolean))).sort();
 
   let filtered = followups;
-  if(tf.plan!=='all') filtered = filtered.filter(f=>f.plan===tf.plan);
+  if(tf.plan!=='all') filtered = filtered.filter(f=>mpHas(f.plan, tf.plan));
   if(tf.cared==='done') filtered = filtered.filter(f=>followupOverallStatus(f)==='done');
   else if(tf.cared==='notdone') filtered = filtered.filter(f=>followupOverallStatus(f)!=='done');
   else if(tf.cared==='needcare') filtered = filtered.filter(f=>followupOverallStatus(f)==='overdue');
@@ -7277,7 +7299,7 @@ function plFiltered(){
   return plMine().filter(c=> (q || plInQuick(c))
     && (q || S.group==='all' || (S.group==='ended')===plIsEnded(c.contactStatus))
     && (!S.status || c.contactStatus===S.status)
-    && (!S.product || c.dealProduct===S.product)
+    && (!S.product || mpHas(c.dealProduct, S.product))
     && (!S.intro || (S.intro==='__none' ? !c.introducer : c.introducer===S.intro))
     && (q || plInStat(c))
     && (!q || ['customer','phone','introducer','caseRemark','latestNote','dealProduct','contactStatus','caseStatus','source','transferTo','lineId','wizardHatNote']
@@ -7289,7 +7311,7 @@ function plSorted(arr){
   const cmp = (a, b)=>{
     const x = a[key]||'', y = b[key]||'';
     if(key==='date') return x.localeCompare(y);
-    if(plOrder[key]){ const ix = plOrder[key].indexOf(x), iy = plOrder[key].indexOf(y); return (ix<0?999:ix) - (iy<0?999:iy); }
+    if(plOrder[key]){ const o = plOrder[key], at = v=>o.indexOf(key==='dealProduct' ? mpList(v, o)[0]||'' : v), ix = at(x), iy = at(y); return (ix<0?999:ix) - (iy<0?999:iy); }
     return plZh.compare(x, y);
   };
   const mSign = key==='date' ? sign : -1;
@@ -7315,9 +7337,9 @@ function plSummary(){
 
 // ---- 畫面片段 ----
 function plPickBtn(c, f, target){
-  const v = c[f]||'', col = plOptColor(f, v);
-  const cls = (f==='dealProduct'?' pr':f==='caseStatus'?' cs':f==='introducer'?' it':'') + (v?'':' empty');
-  return `<button type="button" class="pl-inl${cls}" data-pl-pk="${escAttr(target||c.id)}" data-pl-f="${f}" aria-haspopup="true" aria-label="${escAttr((c.customer||'')+' 的'+PL_LABEL[f]+'：'+(v||'未填'))}"${v ? ` title="${escAttr(v)}"` : ''} style="${col?`background-color:${col[0]};color:${col[1]};`:''}">${escHtml(v||plEmptyText(f))}</button>`;
+  const v = c[f]||'', many = f==='dealProduct' ? mpList(v, DEAL_PRODUCT_OPTIONS) : [], multi = many.length>1, col = multi ? null : plOptColor(f, v);
+  const cls = (f==='dealProduct'?' pr':f==='caseStatus'?' cs':f==='introducer'?' it':'') + (v?'':' empty') + (multi?' multi':'');
+  return `<button type="button" class="pl-inl${cls}" data-pl-pk="${escAttr(target||c.id)}" data-pl-f="${f}" aria-haspopup="true" aria-label="${escAttr((c.customer||'')+' 的'+PL_LABEL[f]+'：'+(v||'未填'))}"${v ? ` title="${escAttr(v)}"` : ''} style="${col?`background-color:${col[0]};color:${col[1]};`:''}">${multi ? mpTags(many, x=>plOptColor(f, x)) : escHtml(v||plEmptyText(f))}</button>`;
 }
 // textarea 會吃掉開頭第一個換行，先多放一個，原本開頭有換行的備註才不會被改掉
 const plTa = v => '\n' + escHtml(v||'');
@@ -7461,9 +7483,11 @@ function plIntroPicker(cur, target){
 }
 function plPicker(f, cur, target){
   if(f==='introducer') return plIntroPicker(cur, target);
+  const mp = f==='dealProduct', isOn = o => mp ? mpHas(cur, o) : cur===o;
   const grp = (g, arr)=>`${g?`<div class="pl-pickgrp">${g}</div>`:''}<div class="pl-picks">${arr.map(o=>{ const c = plOptColor(f, o);
-    return `<button type="button" class="pl-pill${o.length>6?' long':''}" data-pl-pick="${escAttr(o)}" data-pl-pt="${escAttr(target)}" data-pl-f="${f}" aria-pressed="${cur===o}" style="background:${c[0]};color:${c[1]};">${cur===o?'✓ ':''}${escHtml(o)}</button>`; }).join('')}</div>`;
-  return plOptGroups(f).map(([g, arr])=>grp(g, arr)).join('')
+    return `<button type="button" class="pl-pill${o.length>6?' long':''}" data-pl-pick="${escAttr(o)}" data-pl-pt="${escAttr(target)}" data-pl-f="${f}" aria-pressed="${isOn(o)}" style="background:${c[0]};color:${c[1]};">${isOn(o)?'✓ ':''}${escHtml(o)}</button>`; }).join('')}</div>`;
+  return (mp ? mpHint : '') + plOptGroups(f).map(([g, arr])=>grp(g, arr)).join('')
+    + (mp ? '<button type="button" class="pl-btn" data-pl-popclose>完成</button>' : '')
     + (cur ? `<button type="button" class="pl-pickclear" data-pl-pick="" data-pl-pt="${escAttr(target)}" data-pl-f="${f}">清除，改回未填</button>` : '')
     + ocEditBtn({ dealProduct:'dealProduct', contactStatus:'contactStatus', caseStatus:'plCaseStatus' }[f], PL_LABEL[f]);
 }
@@ -7687,7 +7711,11 @@ document.addEventListener('click', (e)=>{
   // 選項面板：方案、聯絡狀態、案件狀態、介紹人
   const pk = t.closest('[data-pl-pick]');
   if(pk){
-    const pt = pk.dataset.plPt, f = pk.dataset.plF, v = pk.dataset.plPick; S.pop = null;
+    const pt = pk.dataset.plPt, f = pk.dataset.plF; let v = pk.dataset.plPick;
+    if(f==='dealProduct' && v){ // 複選：面板留著，可以繼續點
+      const cur = pt==='__modal' ? S.modal && S.modal.rec : plMine().find(x=>x.id===pt);
+      v = mpToggle(cur && cur[f], v, DEAL_PRODUCT_OPTIONS); if(S.pop) S.pop.at = Date.now();
+    } else S.pop = null;
     if(pt==='__modal'){ plCaptureForm(); if(S.modal) S.modal.rec[f] = v; return plRender(); }
     const c = plMine().find(x=>x.id===pt); if(!c) return plRender();
     if((c[f]||'')===v) return plRender();
@@ -7981,7 +8009,9 @@ const paLong = t => t.length > 60 || t.split('\n').length > 3;
 // 送出前先算這次大約送多少字（給使用者看，正式送出的內容在 Worker 再加上固定規則）
 function paPayload(px, text){
   const P = PA[px], k = paKind(px);
-  return { mode:'fill', page:px, kind:k, text, today:todayStr(), fields:P.fields(k), options:P.opts(k), hints:P.hints ? P.hints(k) : {} };
+  const fields = { ...P.fields(k) }, mk = px==='pl' ? 'dealProduct' : px==='pg' ? 'plan' : '';
+  if(mk) fields[mk] = '方案（可多個，用／隔開）';
+  return { mode:'fill', page:px, kind:k, text, today:todayStr(), fields, options:P.opts(k), hints:P.hints ? P.hints(k) : {} };
 }
 // AI 回來的每一筆：只留這頁有的欄位；選單欄位不在選項裡就不填（記下來提醒使用者）
 function paClean(px, item, single, src){
@@ -7992,6 +8022,14 @@ function paClean(px, item, single, src){
     v = String(v).trim(); if(!v || v==='null') return;
     if(f==='date'){ if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return; }
     else if(f==='approvedAmount'){ v = v.replace(/[,\s萬]/g, ''); if(isNaN(Number(v))) { dropped.push(`${F[f]}「${item[f]}」`); return; } }
+    else if(O[f] && !O[f].includes(v) && (f==='plan' || f==='dealProduct') && /[／\/、,，＋+]/.test(v)){
+      let got = '';
+      // 有用「／」就只照「／」拆，「1+1」「二線、商品」這種選項才不會被拆壞
+      v.split(v.includes(MP_SEP) ? MP_SEP : /[\/、,，＋+]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{ const hit = O[f].find(o=>o.toLowerCase()===x.toLowerCase());
+        if(!hit) dropped.push(`${F[f]}「${x}」`); else if(!mpHas(got, hit)) got = mpToggle(got, hit, O[f]); });
+      if(!got) return;
+      v = got;
+    }
     else if(O[f] && !O[f].includes(v) && !free.includes(f)){
       const hit = O[f].find(o=>o.toLowerCase()===v.toLowerCase());
       if(!hit){ dropped.push(`${F[f]}「${v}」`); return; }
@@ -8366,14 +8404,15 @@ document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && OC_OPEN){ OC_
    改名：先列出會一起改的資料，確定才改（舊資料、顏色都帶到新名稱）；刪除：選單不再出現，舊資料保留原本的字 */
 const OP_FIELDS = {
   plan: { title:'進度追蹤・方案', label:'方案', can:()=>isAdmin(), list:()=>pgPlans().slice(),
-    uses: v => ({ 進度追蹤: APP.data.progressAd.filter(c=>c.plan===v).length + APP.data.progressChannel.filter(c=>c.plan===v).length,
+    uses: v => ({ 進度追蹤: APP.data.progressAd.filter(c=>mpHas(c.plan, v)).length + APP.data.progressChannel.filter(c=>mpHas(c.plan, v)).length,
       獲利報表: APP.data.casesAd.filter(c=>c.plan===v).length + APP.data.casesChannel.filter(c=>c.plan===v).length,
-      客戶關懷: (APP.data.customerFollowups||[]).filter(f=>f.plan===v).length }),
+      客戶關懷: (APP.data.customerFollowups||[]).filter(f=>mpHas(f.plan, v)).length }),
     async save(list, renames){
       for(const r of renames){
-        await opBatch('progressAdCases', APP.data.progressAd.filter(c=>c.plan===r.from), { plan:r.to });
-        await opBatch('progressChannelCases', APP.data.progressChannel.filter(c=>c.plan===r.from), { plan:r.to });
-        await opBatch('customerFollowups', (APP.data.customerFollowups||[]).filter(f=>f.plan===r.from), { plan:r.to });
+        for(const [col, L] of [['progressAdCases', APP.data.progressAd], ['progressChannelCases', APP.data.progressChannel], ['customerFollowups', APP.data.customerFollowups||[]]]){
+          const hit = L.filter(c=>mpHas(c.plan, r.from)); // 複選的組合不同，照原本的內容分批改
+          for(const old of new Set(hit.map(c=>c.plan))) await opBatch(col, hit.filter(c=>c.plan===old), { plan: old===r.from ? r.to : mpSwap(old, r.from, r.to) });
+        }
         let ad = false, ch = false;
         APP.data.casesAd.forEach(c=>{ if(c.plan===r.from){ c.plan = r.to; ad = true; } });
         APP.data.casesChannel.forEach(c=>{ if(c.plan===r.from){ c.plan = r.to; ch = true; } });
@@ -8548,7 +8587,7 @@ function pgFiltered(){
   return pgList().filter(c=> (q ? true : S.stat ? PG_STATS[S.stat].f(c) : pgInQuick(c))
     && (S.group==='all' || (S.group==='open')===pgIsOpen(c.status))
     && (!S.status || c.status===S.status)
-    && (!S.plan || c.plan===S.plan)
+    && (!S.plan || mpHas(c.plan, S.plan))
     && (!S.staff || c.staff===S.staff)
     && (!q || ['customer','phone','note','staffNote','plan','staff','referrer','status','source','wizardHatNote']
       .some(k=>String(c[k]||'').toLowerCase().includes(q))));
@@ -8559,7 +8598,7 @@ function pgSorted(arr){
   const cmp = (a, b)=>{
     const x = a[key]||'', y = b[key]||'';
     if(key==='date' || key==='_at') return x.localeCompare(y);
-    if(ord[key]){ const ix = ord[key].indexOf(x), iy = ord[key].indexOf(y); return (ix<0?999:ix) - (iy<0?999:iy); }
+    if(ord[key]){ const o = ord[key], at = v=>o.indexOf(key==='plan' ? mpList(v, o)[0]||'' : v), ix = at(x), iy = at(y); return (ix<0?999:ix) - (iy<0?999:iy); }
     return plZh.compare(x, y);
   };
   const mSign = key==='date' ? sign : -1;
@@ -8593,10 +8632,11 @@ function pgLayout(){
 
 // ---- 畫面片段 ----
 function pgPickBtn(c, f, target){
-  const v = c[f]||'', col = pgOptColor(f, v);
+  const v = c[f]||'', many = f==='plan' ? mpList(v, pgPlans()) : [], multi = many.length>1, col = multi ? null : pgOptColor(f, v);
+  if(multi && target!=='__modal' && !pgCanEdit(f)) return `<span class="pl-mtags">${mpTags(many, x=>pgOptColor(f, x))}</span>`;
   if(target!=='__modal' && !pgCanEdit(f)) return v ? `<span class="pg-badge${f==='plan'||f==='staff'?' sq':''}" style="${col?`background:${col[0]};color:${col[1]};`:''}">${escHtml(v)}</span>` : '<span class="pl-sub">—</span>';
-  const cls = (f==='plan' ? ' pr' : f==='staff' || f==='source' ? ' pg-sf' : '') + (v ? '' : ' empty');
-  return `<button type="button" class="pl-inl${cls}" data-pg-pk="${escAttr(target||c.id)}" data-pg-f="${f}" aria-haspopup="true" aria-label="${escAttr((c.customer||'')+' 的'+pgFLabel(f)+'：'+(v||'未填'))}" style="${col?`background-color:${col[0]};color:${col[1]};`:''}">${escHtml(v||'選'+pgFLabel(f))}</button>`;
+  const cls = (f==='plan' ? ' pr' : f==='staff' || f==='source' ? ' pg-sf' : '') + (v ? '' : ' empty') + (multi ? ' multi' : '');
+  return `<button type="button" class="pl-inl${cls}" data-pg-pk="${escAttr(target||c.id)}" data-pg-f="${f}" aria-haspopup="true" aria-label="${escAttr((c.customer||'')+' 的'+pgFLabel(f)+'：'+(v||'未填'))}" style="${col?`background-color:${col[0]};color:${col[1]};`:''}">${multi ? mpTags(many, x=>pgOptColor(f, x)) : escHtml(v||'選'+pgFLabel(f))}</button>`;
 }
 function pgTxt(c, f, ph, cls, area){
   if(!pgCanEdit(f)) return c[f] ? `<div class="pg-ro ${cls||''}">${escHtml(c[f])}</div>` : '<span class="pl-sub">—</span>';
@@ -8723,9 +8763,11 @@ function pgFilterPicker(k){
     + sec('順序', ((S.sort.key==='date' || S.sort.key==='_at') ? ['desc','asc'] : ['asc','desc']).map(d=>btn('d:'+d, pgDirLabel(S.sort.key, d), S.sort.dir===d)).join(''));
 }
 function pgPicker(f, cur, target){
+  const mp = f==='plan', isOn = o => mp ? mpHas(cur, o) : cur===o;
   const grp = (g, arr)=>`${g?`<div class="pl-pickgrp">${g}</div>`:''}<div class="pl-picks">${arr.map(o=>{ const c = pgOptColor(f, o);
-    return `<button type="button" class="pl-pill${o.length>6?' long':''}" data-pg-pick="${escAttr(o)}" data-pg-pt="${escAttr(target)}" data-pg-f="${f}" aria-pressed="${cur===o}" style="background:${c[0]};color:${c[1]};">${cur===o?'✓ ':''}${escHtml(o)}</button>`; }).join('')}</div>`;
-  return pgOptGroups(f).map(([g, arr])=>grp(g, arr)).join('')
+    return `<button type="button" class="pl-pill${o.length>6?' long':''}" data-pg-pick="${escAttr(o)}" data-pg-pt="${escAttr(target)}" data-pg-f="${f}" aria-pressed="${isOn(o)}" style="background:${c[0]};color:${c[1]};">${isOn(o)?'✓ ':''}${escHtml(o)}</button>`; }).join('')}</div>`;
+  return (mp ? mpHint : '') + pgOptGroups(f).map(([g, arr])=>grp(g, arr)).join('')
+    + (mp ? '<button type="button" class="pl-btn" data-pg-popclose>完成</button>' : '')
     + ((f==='plan' || f==='staff') && cur ? `<button type="button" class="pl-pickclear" data-pg-pick="" data-pg-pt="${escAttr(target)}" data-pg-f="${f}">清除，改回未填</button>` : '')
     + (f==='plan' ? ocPairHTML('plan', pgFLabel(f), opEditBtn('plan')) : ocEditBtn({ status:'status', staff:'pgStaff', source:'pgSource' }[f], pgFLabel(f)))
     + (f==='status' ? `<div class="pg-flowhint">選 <b>對保</b>：記下對保日期（系統每天的對保提醒會用）<br>選 <b>撥款完成</b>：記下撥款日期，並自動建立「客戶關懷追蹤」</div>` : '');
@@ -8899,7 +8941,11 @@ document.addEventListener('click', (e)=>{
   // 選項面板：方案、業務、狀態、來源
   const pk = t.closest('[data-pg-pick]');
   if(pk){
-    const pt = pk.dataset.pgPt, f = pk.dataset.pgF, v = pk.dataset.pgPick; S.pop = null;
+    const pt = pk.dataset.pgPt, f = pk.dataset.pgF; let v = pk.dataset.pgPick;
+    if(f==='plan' && v){ // 複選：面板留著，可以繼續點
+      const cur = pt==='__modal' ? S.modal && S.modal.rec : pgList().find(x=>x.id===pt);
+      v = mpToggle(cur && cur[f], v, pgPlans()); if(S.pop) S.pop.at = Date.now();
+    } else S.pop = null;
     if(pt==='__modal'){ pgCaptureForm(); if(S.modal) S.modal.rec[f] = v; return pgRender(); }
     if(!pgCanEdit(f)) return pgRender();
     const c = pgList().find(x=>x.id===pt); if(!c || (c[f]||'')===v) return pgRender();
