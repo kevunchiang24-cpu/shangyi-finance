@@ -1443,6 +1443,13 @@
   .pl-t.cname{font-weight:700;font-size:14px;}
   .pl-t.sub{font-size:12px;color:var(--pl-muted);font-variant-numeric:tabular-nums;}
   textarea.pl-t{resize:none;overflow:hidden;line-height:1.45;display:block;min-height:26px;white-space:pre-wrap;}
+  .pl-note{position:relative;}
+  .pl-notesave{display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:5;border:0;border-radius:8px;padding:0 14px;height:32px;background:var(--pl-brand);color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(20,30,60,.22);}
+  .pl-note:focus-within .pl-notesave{display:block;}
+  .pl-tablewrap:has(.pl-note:focus-within){overflow:visible;}
+  .pl-notemore{display:none;border:0;background:transparent;color:var(--pl-brand);font:700 12.5px/1.3 inherit;font-family:inherit;padding:5px 0;min-height:26px;cursor:pointer;}
+  .pl-note.long .pl-notemore{display:block;}
+  .pl-note.long .pl-notesave{top:auto;bottom:-6px;}
   .pl-dbox{display:block;width:100%;text-align:left;border:1px solid var(--pl-line);border-radius:8px;background:#F8F9FC;padding:6px 9px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:var(--pl-ink);}
   .pl-dbox:hover{border-color:#9FB4F5;}
   .pl-link{border:0;background:transparent;color:var(--pl-brand);font-weight:700;padding:4px 0;cursor:pointer;font-size:13px;}
@@ -1527,6 +1534,8 @@
     .pl-pill{min-height:46px;font-size:14.5px;}
     .pl-pill.mcell{min-height:54px;}
     .pl-pickclear{padding:12px;font-size:14px;}
+    .pl-notesave{height:40px;padding:0 20px;font-size:14px;}
+    .pl-notemore{min-height:36px;font-size:13.5px;padding:6px 10px;}
     .pl-row2{grid-template-columns:1fr;}
     .pl-overlay{align-items:flex-end;padding:0;}
     .pl-dialog{border-radius:18px 18px 0 0;max-height:92vh;width:100%;}
@@ -1995,7 +2004,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
-const APP_BUILD = '2026-12-21-02';
+const APP_BUILD = '2026-12-22-01';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB527mQtDRdH4BYW4WIB0lDOOqHUpff2Ws",
@@ -7314,7 +7323,7 @@ function plPickBtn(c, f, target){
 const plTa = v => '\n' + escHtml(v||'');
 function plTxt(c, f, ph, cls){
   const aria = escAttr((c.customer||'')+' 的'+ph);
-  if(f==='caseRemark') return `<textarea class="pl-t ${cls||''}" rows="1" data-pl-id="${escAttr(c.id)}" data-pl-t="${f}" placeholder="${ph}" aria-label="${aria}">${plTa(c[f])}</textarea>`;
+  if(f==='caseRemark') return `<div class="pl-note"><textarea class="pl-t ${cls||''}" rows="1" data-pl-id="${escAttr(c.id)}" data-pl-t="${f}" placeholder="${ph}" aria-label="${aria}">${plTa(c[f])}</textarea><button type="button" class="pl-notesave" data-pl-notesave>儲存</button><button type="button" class="pl-notemore" data-pl-notemore>展開</button></div>`;
   return `<input type="text" class="pl-t ${cls||''}" data-pl-id="${escAttr(c.id)}" data-pl-t="${f}" value="${escAttr(c[f]||'')}" placeholder="${ph}" aria-label="${aria}"/>`;
 }
 const plDetailBox = c => `<button type="button" class="pl-dbox" data-pl-detail="${escAttr(c.id)}">${c.latestNote ? `📄 ${escHtml(c.latestNote.replace(/\s+/g,' ').slice(0,26))}${c.latestNote.length>26?'…':''}` : '<span class="pl-sub">＋ 點擊填寫</span>'}</button>`;
@@ -7545,7 +7554,8 @@ function plHoBannerHTML(){
 document.addEventListener('click', e=>{ if(e.target.closest('[data-pl-ho]')){ const S = plS(); S.ho = !S.ho; S.limit = 200; plRender(); } });
 // 畫好之後：備註框依內容長高；選項面板下面放不下就往上開
 function plAfterRender(){
-  document.querySelectorAll('.pl-root textarea.pl-t').forEach(plGrow);
+  document.querySelectorAll('.pl-root textarea.pl-t').forEach(plNoteFit);
+  const fNote = document.getElementById('pl-fNote'); if(fNote) plGrowOnly(fNote);
   const mainEl = document.getElementById('main'); if(mainEl) mainEl.style.minHeight = '';
   paMark('pl');
   const S = plS(), p = document.getElementById('pl-pop');
@@ -7553,6 +7563,20 @@ function plAfterRender(){
     S.pop.y = Math.max(8, S.pop.top - p.offsetHeight - 6); p.style.top = S.pop.y + 'px';
   }
 }
+/* 備註太長先收合（2026-12-22）：超過 4 行只顯示前 3 行，下面有「展開／收合」；展開狀態只記在畫面上 */
+const plNoteOpen = () => { const S = plS(); return S.noteOpen || (S.noteOpen = new Set()); };
+function plNoteFit(ta){
+  plGrow(ta);
+  const box = ta.closest('.pl-note'); if(!box) return;
+  const cs = getComputedStyle(ta), lh = parseFloat(cs.lineHeight), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+  const long = ta.scrollHeight - pt - pb > lh * 4.5, open = plNoteOpen().has(ta.dataset.plId);
+  box.classList.toggle('long', long);
+  if(!long) return;
+  const b = box.querySelector('[data-pl-notemore]'); b.textContent = open ? '收合' : '展開'; b.setAttribute('aria-expanded', open);
+  if(!open){ ta.style.height = Math.round(pt + lh * 3 + 2) + 'px'; ta.scrollTop = 0; }
+}
+// 視窗裡的備註：只長高不縮，捲動位置才不會跳
+function plGrowOnly(ta){ if(ta.scrollHeight > ta.clientHeight) ta.style.height = (ta.scrollHeight + 2) + 'px'; }
 function plGrow(ta){ ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
 // 自己的操作要立刻重畫（不受「正在打字先不重畫」限制）
 function plRender(){ const S = plS(); S._force = true; try{ render(); } finally{ S._force = false; } }
@@ -7731,21 +7755,44 @@ document.addEventListener('submit', (e)=>{
   if(e.target.id!=='pl-form') return;
   e.preventDefault(); plSaveModal(false);
 });
-// 列表上直接打字：離開欄位（或按 Enter）自動儲存，只更新那一欄
-document.addEventListener('change', (e)=>{
-  const el = e.target;
-  if(!el.matches || !el.matches('.pl-root .pl-t')) return;
+// 列表上直接打字：離開欄位自動儲存（姓名、電話按 Enter 也會存；備註的 Enter 是換行），只更新那一欄
+function plSaveField(el){
   const id = el.dataset.plId, f = el.dataset.plT;
-  const c = plMine().find(x=>x.id===id); if(!c) return;
+  const c = plMine().find(x=>x.id===id); if(!c) return false;
   const v = f==='caseRemark' ? el.value : el.value.trim();
-  if(f==='customer' && !v){ el.value = c.customer||''; plToast('客戶姓名不能空白'); return; }
-  if((c[f]||'')===v) return;
+  if(f==='customer' && !v){ el.value = c.customer||''; plToast('客戶姓名不能空白'); return false; }
+  if((c[f]||'')===v) return false;
   plUpdate(id, { [f]: v });
   plToast(`已儲存：${PL_LABEL[f]}`);
+  return true;
+}
+document.addEventListener('change', (e)=>{
+  if(e.target.matches && e.target.matches('.pl-root .pl-t')) plSaveField(e.target);
+});
+// 備註旁的「儲存」：按下時先不讓備註框失去焦點，不然按鈕會先消失、點不到
+document.addEventListener('mousedown', (e)=>{ if(e.target.closest && e.target.closest('[data-pl-notesave],[data-pl-notemore]')) e.preventDefault(); });
+document.addEventListener('click', (e)=>{
+  const b = e.target.closest && e.target.closest('[data-pl-notesave],[data-pl-notemore]'); if(!b) return;
+  const ta = b.parentElement.querySelector('textarea'), id = ta.dataset.plId, open = plNoteOpen();
+  const saved = plSaveField(ta);
+  if(b.matches('[data-pl-notesave]')){ if(!saved) plToast('沒有變更'); open.delete(id); }
+  else if(open.has(id)) open.delete(id); else open.add(id);
+  ta.blur(); b.blur(); plNoteFit(ta);
+});
+// 點進備註就展開全文；離開後先維持展開（馬上縮回去，下面的列會跳動、點不準），按「收合」或「儲存」才收
+document.addEventListener('focusin', (e)=>{
+  const el = e.target;
+  if(el.matches && el.matches('.pl-root textarea.pl-t')){ plNoteOpen().add(el.dataset.plId); plNoteFit(el); }
+});
+// 備註打到一半切到別的 App 或關掉分頁：先存起來
+document.addEventListener('visibilitychange', ()=>{
+  const a = document.activeElement;
+  if(document.hidden && a && a.matches('.pl-root textarea.pl-t')) plSaveField(a);
 });
 document.addEventListener('input', (e)=>{
   const el = e.target;
-  if(el.matches && el.matches('.pl-root textarea.pl-t')) return plGrow(el);
+  if(el.matches && el.matches('.pl-root textarea.pl-t')) return plNoteFit(el);
+  if(el.id==='pl-fNote') return plGrowOnly(el);
   if(el.id!=='pl-search' || e.isComposing) return;
   plSearchApply(el);
 });
@@ -7758,9 +7805,9 @@ function plSearchApply(el){
 }
 document.addEventListener('keydown', (e)=>{
   if(!e.target.closest || !document.querySelector('.pl-root')) return;
-  // 列表上的欄位按 Enter 就存（備註要換行用 Shift+Enter）
+  // 姓名、電話按 Enter 就存；備註按 Enter 是換行（離開欄位或按「儲存」才存）。輸入法選字的 Enter 都不算（229 是 Safari 的情況）
   if(e.key==='Enter' && e.target.id==='pl-intro-new' && !e.isComposing){ e.preventDefault(); const b = document.querySelector('[data-pl-introadd]'); if(b) b.click(); return; }
-  if(e.key==='Enter' && e.target.matches('.pl-root .pl-t') && !e.shiftKey && !e.isComposing){ e.preventDefault(); e.target.blur(); return; }
+  if(e.key==='Enter' && e.target.matches('.pl-root input.pl-t') && !e.isComposing && e.keyCode!==229){ e.preventDefault(); e.target.blur(); return; }
   if(e.key==='Escape'){
     const S = plS();
     if(S.pop){ S.pop = null; plRender(); } else if(S.modal){ S.modal = null; plRender(); }
@@ -11856,7 +11903,7 @@ function buildPersonalLogRowHtml(r, idx){
       </select>
     </div>
     <textarea class="ai-row-field" data-key="latestNote" placeholder="客戶詳細資料" rows="4" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:6px;font-family:monospace;font-size:12px;white-space:pre-wrap;">${escHtml(r.latestNote||'')}</textarea>
-    <input type="text" class="ai-row-field" data-key="caseRemark" value="${escAttr(r.caseRemark||'')}" placeholder="案件狀況備註（選填）" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:6px;"/>
+    <textarea class="ai-row-field" data-key="caseRemark" rows="2" placeholder="案件狀況備註（選填）" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:6px;font-family:inherit;">${plTa(r.caseRemark)}</textarea>
   </div>`;
 }
 function buildProgressTrackRowHtml(r, idx){
